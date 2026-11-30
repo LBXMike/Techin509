@@ -1,0 +1,125 @@
+{
+  "_note": "Separate questions used to choose settings (score threshold). Not the reported result. `expected` lists every chunk that should be retrieved; an empty list means nothing in the corpus answers the question and the retriever should return no results. `snippet` must appear in the retrieved chunk.",
+  "questions": [
+    {
+      "id": "t01",
+      "kind": "receipt",
+      "question": "How much was the shampoo?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R2",
+          "snippet": "Shampoo, 12 oz: $7.99"
+        }
+      ]
+    },
+    {
+      "id": "t02",
+      "kind": "receipt",
+      "question": "What was my total at Walmart?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R1",
+          "snippet": "Total $20.11"
+        }
+      ]
+    },
+    {
+      "id": "t03",
+      "kind": "receipt",
+      "question": "What did I purchase on October 15?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R3",
+          "snippet": "Coffee, ground"
+        }
+      ]
+    },
+    {
+      "id": "t04",
+      "kind": "guide",
+      "question": "What is the file name format for a scanned receipt?",
+      "expected": [
+        {
+          "source": "receipt_filing.md",
+          "section": "File names",
+          "snippet": "date first"
+        }
+      ]
+    },
+    {
+      "id": "t05",
+      "kind": "guide",
+      "question": "How do I record a refund?",
+      "expected": [
+        {
+          "source": "returns_refunds.md",
+          "section": "Recording a refund",
+          "snippet": "negative amount"
+        }
+      ]
+    },
+    {
+      "id": "t06",
+      "kind": "guide",
+      "question": "Where should bananas be kept?",
+      "expected": [
+        {
+          "source": "food_storage.md",
+          "section": "Fruit",
+          "snippet": "on the counter away"
+        }
+      ]
+    },
+    {
+      "id": "t07",
+      "kind": "guide",
+      "question": "What day do we go grocery shopping?",
+      "expected": [
+        {
+          "source": "shopping_routine.md",
+          "section": "Who shops and when",
+          "snippet": "Thursday"
+        }
+      ]
+    },
+    {
+      "id": "t08",
+      "kind": "paraphrase",
+      "question": "The register rang up more than the sticker said.",
+      "expected": [
+        {
+          "source": "checking_receipts.md",
+          "section": "Shelf price does not match",
+          "snippet": "photograph the label"
+        }
+      ]
+    },
+    {
+      "id": "t09",
+      "kind": "out-of-domain",
+      "question": "How tall is Mount Everest?",
+      "expected": []
+    },
+    {
+      "id": "t10",
+      "kind": "out-of-domain",
+      "question": "Explain how photosynthesis works.",
+      "expected": []
+    },
+    {
+      "id": "t11",
+      "kind": "out-of-domain",
+      "question": "What time does the train to Seattle leave?",
+      "expected": []
+    },
+    {
+      "id": "t12",
+      "kind": "near-miss",
+      "question": "How much were the running shoes?",
+      "expected": []
+    }
+  ]
+}

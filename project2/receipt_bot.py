@@ -39,6 +39,10 @@ from .conversation_store import (
 )
 from .receipts import ReceiptDataError, format_receipts, load_receipts, receipts_summary
 
+# New in Week 8: document search.
+from .corpus import CorpusError, build_chunks
+from .retrieval import Retriever, format_hits
+
 MAX_INPUT_CHARS = 500
 DEFAULT_SAVE_NAME = "latest"
 
@@ -66,6 +70,8 @@ class Session:
     # Steering: was the previous question on topic? Lets a follow-up like
     # "How much was that?" through. Blocked questions set it to False.
     last_was_receipt: bool = False
+    # Week 8: built on the first /search, then reused.
+    retriever: Retriever | None = None
 
 
 class InvalidInputError(ValueError):
@@ -164,6 +170,18 @@ def cmd_load(session: Session, arg: str) -> Reply:
     return Reply(f"Loaded {len(turns)} message(s) from conversations/{path.name}.")
 
 
+def cmd_search(session: Session, arg: str) -> Reply:
+    """Show the best-matching documents with their sources. Never added to history."""
+    if not arg:
+        return Reply("Usage: /search [question], for example: /search how long to keep receipts")
+    if session.retriever is None:
+        try:
+            session.retriever = Retriever(build_chunks(session.receipts))
+        except CorpusError as e:
+            return Reply(f"Search is unavailable: {e}")
+    return Reply(format_hits(session.retriever.search(arg)))
+
+
 def cmd_exit(session: Session, arg: str) -> Reply:
     return Reply("Goodbye!", keep_running=False)
 
@@ -178,6 +196,7 @@ class Command(NamedTuple):
 COMMANDS: dict[str, Command] = {
     "/help": Command("show this list of commands", cmd_help),
     "/receipts": Command("list the receipts ReceiptBot can see", cmd_receipts),
+    "/search": Command("search receipts and guides, with sources: /search [question]", cmd_search),
     "/history": Command("print the conversation history the model sees", cmd_history),
     "/save": Command("save the conversation: /save [name] (default: latest)", cmd_save),
     "/load": Command("load a saved conversation: /load [name] (default: latest)", cmd_load),

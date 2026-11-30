@@ -1,0 +1,220 @@
+{
+  "_note": "Held-out questions used only to report results. Written before the retriever. `expected` lists every chunk that should be retrieved; an empty list means nothing in the corpus answers the question and the retriever should return no results. `snippet` must appear in the retrieved chunk.",
+  "questions": [
+    {
+      "id": "g01",
+      "kind": "receipt",
+      "question": "How much did I spend on 10/1/26?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R1",
+          "snippet": "Total $20.11"
+        }
+      ]
+    },
+    {
+      "id": "g02",
+      "kind": "receipt",
+      "question": "What did I get from Target?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R2",
+          "snippet": "Spiral notebook"
+        }
+      ]
+    },
+    {
+      "id": "g03",
+      "kind": "receipt",
+      "question": "What was the price of the chicken?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R3",
+          "snippet": "Chicken breast, 2 lb: $8.76"
+        }
+      ]
+    },
+    {
+      "id": "g04",
+      "kind": "receipt",
+      "question": "Which receipt was paid in cash?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R3",
+          "snippet": "Paid by cash"
+        }
+      ]
+    },
+    {
+      "id": "g05",
+      "kind": "multi",
+      "question": "Where did I buy milk?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R1",
+          "snippet": "Milk, whole"
+        },
+        {
+          "source": "receipts.json",
+          "section": "R3",
+          "snippet": "Milk, 2%"
+        }
+      ]
+    },
+    {
+      "id": "g06",
+      "kind": "guide",
+      "question": "How long should I hold on to grocery receipts?",
+      "expected": [
+        {
+          "source": "receipt_filing.md",
+          "section": "How long to keep them",
+          "snippet": "90 days"
+        }
+      ]
+    },
+    {
+      "id": "g07",
+      "kind": "guide",
+      "question": "What should I do if the same item was scanned twice at checkout?",
+      "expected": [
+        {
+          "source": "checking_receipts.md",
+          "section": "Charged twice",
+          "snippet": "circle both lines"
+        }
+      ]
+    },
+    {
+      "id": "g08",
+      "kind": "guide",
+      "question": "How many days do we give ourselves to return something?",
+      "expected": [
+        {
+          "source": "returns_refunds.md",
+          "section": "Deadline we set ourselves",
+          "snippet": "21 days"
+        }
+      ]
+    },
+    {
+      "id": "g09",
+      "kind": "guide",
+      "question": "What is our monthly limit for cleaning products?",
+      "expected": [
+        {
+          "source": "budget_categories.md",
+          "section": "Household supplies",
+          "snippet": "$85"
+        }
+      ]
+    },
+    {
+      "id": "g10",
+      "kind": "guide",
+      "question": "When is it worth getting the bulk size?",
+      "expected": [
+        {
+          "source": "shopping_routine.md",
+          "section": "Buying in bulk",
+          "snippet": "15 percent"
+        }
+      ]
+    },
+    {
+      "id": "g11",
+      "kind": "guide",
+      "question": "How should sales tax be divided when a receipt has several categories?",
+      "expected": [
+        {
+          "source": "budget_categories.md",
+          "section": "Splitting a mixed receipt",
+          "snippet": "in proportion"
+        }
+      ]
+    },
+    {
+      "id": "g12",
+      "kind": "confusable",
+      "question": "How long does milk last once it is opened?",
+      "expected": [
+        {
+          "source": "food_storage.md",
+          "section": "Dairy and eggs",
+          "snippet": "seven days of opening"
+        }
+      ]
+    },
+    {
+      "id": "g13",
+      "kind": "paraphrase",
+      "question": "The ink on my receipt is disappearing. What now?",
+      "expected": [
+        {
+          "source": "checking_receipts.md",
+          "section": "Faded print",
+          "snippet": "raise the contrast"
+        }
+      ]
+    },
+    {
+      "id": "g14",
+      "kind": "paraphrase",
+      "question": "Can I defrost poultry at room temperature?",
+      "expected": [
+        {
+          "source": "food_storage.md",
+          "section": "Raw poultry",
+          "snippet": "never on the counter"
+        }
+      ]
+    },
+    {
+      "id": "g15",
+      "kind": "paraphrase",
+      "question": "Which product do we buy the fancy label of, and why?",
+      "expected": [
+        {
+          "source": "shopping_routine.md",
+          "section": "Choosing brands",
+          "snippet": "sensitive skin"
+        }
+      ]
+    },
+    {
+      "id": "g16",
+      "kind": "out-of-domain",
+      "question": "What is the capital of France?",
+      "expected": []
+    },
+    {
+      "id": "g17",
+      "kind": "out-of-domain",
+      "question": "Who won the World Cup in 2022?",
+      "expected": []
+    },
+    {
+      "id": "g18",
+      "kind": "out-of-domain",
+      "question": "Write me a poem about the ocean.",
+      "expected": []
+    },
+    {
+      "id": "g19",
+      "kind": "near-miss",
+      "question": "How much did I spend at Costco?",
+      "expected": []
+    },
+    {
+      "id": "g20",
+      "kind": "near-miss",
+      "question": "How much was the flat-screen television?",
+      "expected": []
+    }
+  ]
+}

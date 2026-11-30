@@ -9,7 +9,7 @@ Run from the repository root (offline, no API key needed):
 
 ```text
 python -m project2.receipt_bot          # chat with ReceiptBot (now with /save and /load)
-python -m pytest project2/tests         # run the Project 2 tests (68 tests)
+python -m pytest project2/tests         # run the Project 2 tests (125 tests)
 ```
 
 **Study guide:** [STUDY_GUIDE.md](../STUDY_GUIDE.md) (in the main folder) explains every function in Projects 1 and 2 and
@@ -135,3 +135,102 @@ follow-ups only look back one question.
 so questions like "How much did I pay?" reach the model. A card question about *how* a receipt was paid
 ("Did I pay with a card at Walmart?") now reaches the model, because the receipts record the payment method.
 Questions asking for card details (number, PIN, CVV, expiration) still get the fixed card reply.
+
+## 6. Week 8: document retrieval
+
+ReceiptBot can now search a small document collection and show where each result came from.
+Everything runs offline, with no API key:
+
+```text
+python -m project2.retrieval "How long do we keep grocery receipts?"   # one search
+python -m project2.evaluate_retrieval                                  # all results below
+python -m project2.evaluate_retrieval --tune                           # how the threshold was chosen
+python -m project2.receipt_bot                                         # then: /search [question]
+```
+
+| Requirement | Where |
+|---|---|
+| Small, non-sensitive corpus | [`documents/`](documents/): 6 synthetic household guides, plus the 3 synthetic receipts. 9 documents, 35 chunks |
+| Chunking strategy and tradeoffs | [`corpus.py`](corpus.py), [Chunking](#chunking) |
+| Retrieval with source metadata | [`retrieval.py`](retrieval.py), `/search` in [`receipt_bot.py`](receipt_bot.py) |
+| 3+ representative questions and 1 out-of-domain | [Example questions](#example-questions) |
+| Golden set of 10+ questions with expected sources | [`eval/golden_set.json`](eval/golden_set.json) (20 questions: 15 answerable, 5 not) |
+| Measured results | [Results](#results), full output in [`eval/results.txt`](eval/results.txt) |
+
+### Chunking
+
+**One chunk is one complete idea.** Each receipt is one chunk. Each `## ` section of a guide is one chunk,
+tagged with its file name, title, and heading. Sections over 120 words are split between sentences, with
+one sentence of overlap. (No section is that long today; the tests cover this case.)
+
+| Choice | Gain | Cost |
+|---|---|---|
+| Whole receipt, not one chunk per item | "How much was the milk at Walmart?" finds the item, store, date, and total together | Results show all 5 items; long receipts would need splitting |
+| Split on headings, not every 300 characters | Never cuts a sentence or joins two topics; the heading is a readable citation | Depends on well-organized documents; chunk sizes vary |
+| Overlap only when a section is too long | No duplicate text in the results | An answer spread over two sections comes back as two chunks |
+| Hidden "ask-words" on receipts (spend, bought, cost...) | "How much did I spend" matches a receipt that only says "Total" | Hand-picked words that need upkeep |
+
+### How search works
+
+- **BM25 score sets the order.** It is keyword matching where rare words count more. Dates are normalized,
+  so `10/8/26`, `October 8`, and `2026-10-08` match. Simple endings are trimmed (opened, opening, open).
+- **Coverage decides whether to answer.** Coverage is the share of the question's important words found in a
+  chunk. Below 0.40, search returns nothing. A pure ranking always returns *something*, even for "capital of France".
+- Each result has its rank, chunk ID, document title, section, score, coverage, and text.
+
+### Example questions
+
+| Question | Top result | Correct? |
+|---|---|---|
+| How much did I spend on 10/1/26? | `receipts.json#R1` (Walmart, total $20.11) | Yes |
+| How long should I hold on to grocery receipts? | `receipt_filing.md#how-long-to-keep-them` (90 days) | Yes |
+| How many days do we give ourselves to return something? | `returns_refunds.md#deadline-we-set-ourselves` (21 days) | Yes |
+| What is the capital of France? *(out of domain)* | No results | Yes |
+| How much did I spend at Costco? *(sounds in domain)* | No results | Yes |
+| The ink on my receipt is disappearing. What now? | No results; should be `checking_receipts.md#faded-print` | **No** |
+
+### Results
+
+A result counts only if it comes from the right file **and** contains the text that answers the question.
+
+| | hit@1 | recall@3 | MRR | Unanswerable refused | Answerable wrongly refused |
+|---|---|---|---|---|---|
+| v1, golden set (first run) | 60% | 67% | 0.62 | 5/5 | 4/15 |
+| v2, golden set | 53% | 73% | 0.62 | 5/5 | 3/15 |
+| v1, fresh set | 44% | 44% | 0.44 | 3/4 | 3/9 |
+| **v2, fresh set** | **56%** | **56%** | **0.56** | **3/4** | **3/9** |
+
+**Why two sets.** The golden set was written before any search code, and the threshold was chosen on a
+separate [tuning set](eval/tuning_set.json). The first run showed general problems ("get" was treated as an
+important word; "opened" did not match "opening"). Fixing them after seeing golden failures means the golden
+set can no longer judge v2 fairly. So the [fresh set](eval/fresh_set.json) was written **before** the fix.
+**The bold row is the fairest estimate of the current version.**
+
+**Compared with alternatives** (v2, same documents, each with its own threshold from the tuning set):
+
+| Variant | Golden recall@3 | Fresh recall@3 |
+|---|---|---|
+| **BM25 + section chunks (used)** | **73%** | **56%** |
+| BM25 + section chunks, no ask-words | 60% | 44% |
+| BM25 + fixed 300/50 character chunks | 67% | 44% |
+| Course offline embedder + section chunks | 27% | 0% |
+| Course offline embedder + fixed chunks | 33% | 0% |
+
+The gap between section and fixed chunks is one question on each set, so it is weak evidence. The offline
+embedder is penalized by the threshold, but it also trails with no threshold (60% golden, 44% fresh).
+
+### What fails, and why
+
+- **Different wording (g13, g15, f08, f09).** "Ink is disappearing" shares no useful words with "Faded print".
+  Keyword search cannot connect them. A real embedding model is the likely fix; it has not been tested here.
+- **The threshold is a tradeoff (g10, g12, f04).** These answers were found, then refused for low coverage.
+  With no threshold, golden recall@3 rises to 87% and fresh to 67%, but only 3/5 and 1/4 unanswerable
+  questions are refused. For a bot that must never invent a purchase, I chose to refuse more often.
+- **Related topic, missing fact (f13).** "How long is the dishwasher warranty?" returns the warranty-receipt
+  rule. Word overlap cannot tell that the dishwasher is not mentioned.
+- **Irregular words (f03).** "Pay" does not match "paid", so a question about card payments misses the receipts.
+- **Small, self-written test.** One author wrote the documents and the questions, and one question moves the
+  fresh score by 11 points. Dates also ignore the year, which is safe only while all receipts are from 2026.
+- **`/search` only finds documents.** It does not write answers. The chat model still gets all receipts in its
+  prompt and does not see the guides. Connecting search to the model (the Week 8 agent loop) is the next step,
+  along with treating retrieved text as data, not instructions.
