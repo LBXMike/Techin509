@@ -1,6 +1,6 @@
 """ReceiptBot: the command loop.
 
-Run it:  python -m project2.receipt_bot
+Run it:  python -m ProjectMain.receipt_bot
 
 How the pieces fit (each function has one job):
 
@@ -360,5 +360,5 @@ def main() -> int:
             return 0
 
 
-if __name__ == "__main__":  # `python -m project2.receipt_bot`
+if __name__ == "__main__":  # `python -m ProjectMain.receipt_bot`
     raise SystemExit(main())

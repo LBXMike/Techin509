@@ -1,7 +1,7 @@
 """Week 8: measure retrieval on the golden set.
 
-    python -m project2.evaluate_retrieval            # report + comparison on the golden and fresh sets
-    python -m project2.evaluate_retrieval --tune     # choose the threshold on the tuning set
+    python -m ProjectMain.evaluate_retrieval            # report + comparison on the golden and fresh sets
+    python -m ProjectMain.evaluate_retrieval --tune     # choose the threshold on the tuning set
 
 Metrics
 - hit@1:     the top result is an expected chunk
@@ -149,5 +149,5 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-if __name__ == "__main__":  # `python -m project2.evaluate_retrieval`
+if __name__ == "__main__":  # `python -m ProjectMain.evaluate_retrieval`
     raise SystemExit(main(sys.argv[1:]))

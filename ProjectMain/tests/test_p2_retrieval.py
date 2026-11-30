@@ -2,15 +2,15 @@
 
 import pytest
 
-from project2.corpus import (
+from ProjectMain.corpus import (
     Chunk, CorpusError, build_chunks, chunk_guide, chunk_receipts, read_guides, split_long,
 )
-from project2.evaluate_retrieval import (
+from ProjectMain.evaluate_retrieval import (
     choose_threshold, evaluate, load_questions, matches, score_question,
 )
-from project2.receipt_bot import handle_input, new_session
-from project2.receipts import load_receipts
-from project2.retrieval import NO_RESULTS_MSG, Retriever, format_hits, tokenize
+from ProjectMain.receipt_bot import handle_input, new_session
+from ProjectMain.receipts import load_receipts
+from ProjectMain.retrieval import NO_RESULTS_MSG, Retriever, format_hits, tokenize
 
 QUESTION_SETS = ("golden_set", "fresh_set", "tuning_set")
 
@@ -164,7 +164,7 @@ class FakeRetriever:
         self.chunks = [Chunk(t, "d.md", "T", "S", t) for t in texts]
 
     def search(self, query, k=3):
-        from project2.retrieval import Hit
+        from ProjectMain.retrieval import Hit
         return [Hit(n, c, 1.0, 1.0) for n, c in enumerate(self.chunks[:k], start=1)]
 
 
@@ -227,5 +227,5 @@ def test_search_command_reports_a_missing_document_folder(monkeypatch):
     def broken(receipts):
         raise CorpusError("No .md guides found")
 
-    monkeypatch.setattr("project2.receipt_bot.build_chunks", broken)
+    monkeypatch.setattr("ProjectMain.receipt_bot.build_chunks", broken)
     assert "unavailable" in handle_input(new_session(), "/search milk").text

@@ -1,6 +1,6 @@
 """Week 8: search the chunks and return the best matches with source metadata.
 
-Try it:  python -m project2.retrieval "How long do we keep grocery receipts?"
+Try it:  python -m ProjectMain.retrieval "How long do we keep grocery receipts?"
 
 Two numbers per result, with different jobs:
 - score (BM25) decides the ORDER. Rare words count more; repeats count less each time.
@@ -196,11 +196,11 @@ def format_hits(hits: list[Hit]) -> str:
 
 def main(argv: list[str]) -> int:
     if not argv:
-        print('Usage: python -m project2.retrieval "your question"')
+        print('Usage: python -m ProjectMain.retrieval "your question"')
         return 2
     print(format_hits(Retriever(build_chunks()).search(" ".join(argv))))
     return 0
 
 
-if __name__ == "__main__":  # `python -m project2.retrieval "question"`
+if __name__ == "__main__":  # `python -m ProjectMain.retrieval "question"`
     raise SystemExit(main(sys.argv[1:]))

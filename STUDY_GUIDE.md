@@ -35,7 +35,7 @@ main()  ── reads a line ──>  handle_input(bot, raw)
                                                          └─ history.append(assistant answer)
 ```
 
-**Project 2** (`python -m project2.receipt_bot`) does the same job, split into smaller pieces:
+**Project 2** (`python -m ProjectMain.receipt_bot`) does the same job, split into smaller pieces:
 
 ```text
 main()  ── reads a line ──>  handle_input(session, raw)
@@ -103,7 +103,7 @@ The whole list is sent to the model on every turn. That is the only reason the b
 
 ## 3. Project 2 functions
 
-### [`project2/receipts.py`](project2/receipts.py): loading with validation
+### [`ProjectMain/receipts.py`](ProjectMain/receipts.py): loading with validation
 
 | Function | Input | Output | Raises | What it does |
 |---|---|---|---|---|
@@ -112,7 +112,7 @@ The whole list is sent to the model on every turn. That is the only reason the b
 | `load_receipts(path)` | file path | validated list | `ReceiptDataError` | Opens the file, turns "file not found" and "bad JSON" into clear messages, then validates. |
 | `format_receipt`, `format_receipts`, `receipts_summary` | (same as Project 1) | | — | Unchanged formatting helpers. |
 
-### [`project2/conversation_store.py`](project2/conversation_store.py): save and load
+### [`ProjectMain/conversation_store.py`](ProjectMain/conversation_store.py): save and load
 
 | Function | Input | Output | Raises | What it does |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@ The whole list is sent to the model on every turn. That is the only reason the b
 | `save_conversation(history, path)` | history, path | the path | `OSError` | Writes `{"format_version": 1, "saved_at": ..., "messages": [...]}`. Creates the folder if needed. |
 | `load_conversation(path)` | path | list of turns | `ConversationFileError` | Reads the file; rejects missing files, bad JSON, wrong version, bad messages. |
 
-### [`project2/receipt_bot.py`](project2/receipt_bot.py): the refactored loop
+### [`ProjectMain/receipt_bot.py`](ProjectMain/receipt_bot.py): the refactored loop
 
 **Building a session**
 
@@ -336,11 +336,11 @@ changes the live history (and the reverse).
 | `@pytest.fixture` | [Starter] | `def session(tmp_path): return new_session(conversations_dir=tmp_path)`. Any test with a `session` parameter gets a fresh one. |
 | `tmp_path` | [Starter] | Built-in fixture: an empty temporary folder per test, so saves never touch real files. |
 | `@pytest.mark.parametrize` | [Starter] | Runs one test once per input: `@pytest.mark.parametrize("raw", ["", "   ", "\t\n"])`. |
-| `monkeypatch` | [Starter] | `monkeypatch.setattr("project2.receipt_bot.load_receipts", bad_load)` swaps a function for one test only, to simulate a broken file. |
+| `monkeypatch` | [Starter] | `monkeypatch.setattr("ProjectMain.receipt_bot.load_receipts", bad_load)` swaps a function for one test only, to simulate a broken file. |
 | `capsys` | [Starter] | Captures `print()` output: `capsys.readouterr().out`. |
 | `lambda` | [Lesson Wk 5–6] | `lambda r: r.pop("store")`: a tiny unnamed function; the tests use them to describe "break the receipt this way". |
 | `copy.deepcopy` | [New] | Copies nested data fully, so breaking one test's copy never affects the real receipts or other tests. |
-| `conftest.py` | [Lesson Wk 1–2] | Runs before the tests; adds the repo root to `sys.path` so `import project2` works. |
+| `conftest.py` | [Lesson Wk 1–2] | Runs before the tests; adds the repo root to `sys.path` so `import ProjectMain` works. |
 
 ---
 

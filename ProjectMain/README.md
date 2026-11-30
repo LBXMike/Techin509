@@ -1,15 +1,15 @@
-# Project 2: ReceiptBot refactor, save/load, and error handling
+# ProjectMain: ReceiptBot (Project 2 and later work)
 
 Project 2 continues the [Project 1 ReceiptBot](../README.md#project-1-receiptbot-my-assistant).
-**Everything for Project 2 is in this `project2/` folder.** Project 1's files were not changed, so
+**Everything for Project 2 and later work (including [Week 8 retrieval](#6-week-8-document-retrieval)) is in this `ProjectMain/` folder.** Project 1's files were not changed, so
 they can still be graded as submitted. Project 2 reuses two Project 1 pieces as-is:
 the assistant profile (`ribot/receipt_profile.py`) and the starter `ChatBot` class (`ribot/chatbot.py`).
 
 Run from the repository root (offline, no API key needed):
 
 ```text
-python -m project2.receipt_bot          # chat with ReceiptBot (now with /save and /load)
-python -m pytest project2/tests         # run the Project 2 tests (125 tests)
+python -m ProjectMain.receipt_bot          # chat with ReceiptBot (now with /save and /load)
+python -m pytest ProjectMain/tests         # run all tests here (125 tests)
 ```
 
 **Study guide:** [STUDY_GUIDE.md](../STUDY_GUIDE.md) (in the main folder) explains every function in Projects 1 and 2 and
@@ -92,7 +92,7 @@ can never list a command that doesn't exist, and adding a command is one entry p
 current conversation is left exactly as it was. Invalid input and commands are never added to history.
 
 **Safe file names.** `/save` and `/load` accept only letters, numbers, `-` and `_`, so a name like
-`../outside` cannot write or read files outside `project2/conversations/`. That folder is ignored by
+`../outside` cannot write or read files outside `ProjectMain/conversations/`. That folder is ignored by
 Git because saved conversations could contain personal questions.
 
 ## 4. Limitations
@@ -142,10 +142,10 @@ ReceiptBot can now search a small document collection and show where each result
 Everything runs offline, with no API key:
 
 ```text
-python -m project2.retrieval "How long do we keep grocery receipts?"   # one search
-python -m project2.evaluate_retrieval                                  # all results below
-python -m project2.evaluate_retrieval --tune                           # how the threshold was chosen
-python -m project2.receipt_bot                                         # then: /search [question]
+python -m ProjectMain.retrieval "How long do we keep grocery receipts?"   # one search
+python -m ProjectMain.evaluate_retrieval                                  # all results below
+python -m ProjectMain.evaluate_retrieval --tune                           # how the threshold was chosen
+python -m ProjectMain.receipt_bot                                         # then: /search [question]
 ```
 
 | Requirement | Where |

@@ -2,13 +2,13 @@
 
 Proposed by Florence (developer) for Mike (owner) to accept: one normal case, one edge case.
 Run from the repo root, with OPENAI_API_KEY= commented out in .env:
-    python -m pytest project2/tests/test_p2_steering.py -v
+    python -m pytest ProjectMain/tests/test_p2_steering.py -v
 Data: data/receipts/receipts.json (synthetic), loaded by new_session().
 """
 
 import pytest
 
-from project2.receipt_bot import handle_input, new_session
+from ProjectMain.receipt_bot import handle_input, new_session
 
 
 @pytest.fixture
