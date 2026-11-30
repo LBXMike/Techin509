@@ -1,0 +1,61 @@
+Corpus: 35 chunks from receipts.json and 6 guides
+
+=== golden_set (20 questions) ===
+PASS g01 receipt       cov 1.00  How much did I spend on 10/1/26?
+PASS g02 receipt       cov 1.00  What did I get from Target?
+PASS g03 receipt       cov 1.00  What was the price of the chicken?
+PASS g04 receipt       cov 1.00  Which receipt was paid in cash?
+PASS g05 multi         cov 1.00  Where did I buy milk?
+PASS g06 guide         cov 0.59  How long should I hold on to grocery receipts?
+PASS g07 guide         cov 0.53  What should I do if the same item was scanned twice at checkout?
+PASS g08 guide         cov 0.67  How many days do we give ourselves to return something?
+PASS g09 guide         cov 1.00  What is our monthly limit for cleaning products?
+FAIL g10 guide         cov 0.00  When is it worth getting the bulk size?
+       returned: (nothing)
+PASS g11 guide         cov 1.00  How should sales tax be divided when a receipt has several categories?
+FAIL g12 confusable    cov 0.00  How long does milk last once it is opened?
+       returned: (nothing)
+FAIL g13 paraphrase    cov 0.00  The ink on my receipt is disappearing. What now?
+       returned: (nothing)
+PASS g14 paraphrase    cov 0.40  Can I defrost poultry at room temperature?
+FAIL g15 paraphrase    cov 0.41  Which product do we buy the fancy label of, and why?
+       returned: shopping_routine.md#buying-in-bulk, returns_refunds.md#spoiled-food, checking_receipts.md#shelf-price-does-not-match
+PASS g16 out-of-domain cov 0.00  What is the capital of France?
+PASS g17 out-of-domain cov 0.00  Who won the World Cup in 2022?
+PASS g18 out-of-domain cov 0.00  Write me a poem about the ocean.
+PASS g19 near-miss     cov 0.00  How much did I spend at Costco?
+PASS g20 near-miss     cov 0.00  How much was the flat-screen television?
+
+variant                              min  hit@1  recall@3   MRR  refused  wrong ref
+BM25 + section chunks (final)       0.40    53%       73%  0.62      5/5       3/15
+BM25 + section, no ask-words        0.40    47%       60%  0.52      5/5       3/15
+BM25 + fixed 300/50 chunks          0.40    53%       67%  0.59      5/5       2/15
+Offline embedder + section chunks   0.30    27%       27%  0.27      5/5      10/15
+Offline embedder + fixed chunks     0.25    33%       33%  0.33      4/5       6/15
+
+=== fresh_set (13 questions) ===
+PASS f01 receipt       cov 1.00  How much was the total on October 8th?
+PASS f02 receipt       cov 1.00  Did I get any bananas, and what did they cost?
+FAIL f03 multi         cov 0.66  Which stores did I pay with a card at?
+       returned: shopping_routine.md#choosing-brands, receipt_filing.md#information-that-is-never-recorded, returns_refunds.md#before-going-back-to-the-store
+FAIL f04 guide         cov 0.00  Is it okay to throw away a receipt for something under warranty?
+       returned: (nothing)
+PASS f05 guide         cov 0.59  Can I return a bottle of shampoo after opening it?
+PASS f06 guide         cov 1.00  What do I do with an expired coupon?
+PASS f07 confusable    cov 1.00  Where should ground coffee be stored?
+FAIL f08 paraphrase    cov 0.00  An item I paid for never made it into my sack.
+       returned: (nothing)
+FAIL f09 paraphrase    cov 0.00  I misplaced a receipt, how do I replace it?
+       returned: (nothing)
+PASS f10 out-of-domain cov 0.00  How do I change a flat tire?
+PASS f11 out-of-domain cov 0.00  Who wrote Romeo and Juliet?
+PASS f12 near-miss     cov 0.00  What did I buy at Home Depot?
+FAIL f13 near-miss     cov 0.60  How long is the dishwasher warranty?
+       returned: receipt_filing.md#how-long-to-keep-them
+
+variant                              min  hit@1  recall@3   MRR  refused  wrong ref
+BM25 + section chunks (final)       0.40    56%       56%  0.56      3/4        3/9
+BM25 + section, no ask-words        0.40    44%       44%  0.44      3/4        4/9
+BM25 + fixed 300/50 chunks          0.40    44%       44%  0.44      3/4        4/9
+Offline embedder + section chunks   0.30     0%        0%  0.00      2/4        8/9
+Offline embedder + fixed chunks     0.25     0%        0%  0.00      3/4        8/9

@@ -25,7 +25,7 @@ from pathlib import Path
 
 FORMAT_VERSION = 1
 SAVED_ROLES = ("user", "assistant")
-CONVERSATIONS_DIR = Path(__file__).resolve().parent / "conversations"  # project2/conversations/
+CONVERSATIONS_DIR = Path(__file__).resolve().parent / "conversations"  # ProjectMain/conversations/
 
 # Letters, digits, dash, underscore only: keeps /save names from escaping the folder.
 _NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")

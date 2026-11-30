@@ -1,13 +1,13 @@
 """Tests for the ReceiptBot profile, history, commands, invalid input, and save/load.
 
-All tests run offline (FakeLLM), no API key needed:  python -m pytest project2/tests
+All tests run offline (FakeLLM), no API key needed:  python -m pytest ProjectMain/tests
 """
 
 import json
 
 import pytest
 
-from project2.receipt_bot import (
+from ProjectMain.receipt_bot import (
     COMMANDS,
     EMPTY_INPUT_MSG,
     MAX_INPUT_CHARS,
@@ -19,7 +19,7 @@ from project2.receipt_bot import (
     validate_input,
 )
 from ribot.receipt_profile import RECEIPT_PROFILE, build_profile_prompt
-from project2.receipts import load_receipts
+from ProjectMain.receipts import load_receipts
 
 
 @pytest.fixture

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from project2.conversation_store import (
+from ProjectMain.conversation_store import (
     FORMAT_VERSION,
     ConversationFileError,
     conversation_path,

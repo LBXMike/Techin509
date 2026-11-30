@@ -1,4 +1,4 @@
-"""Make `project2` and `ribot` importable when running pytest from the repo root."""
+"""Make `ProjectMain` and `ribot` importable when running pytest from the repo root."""
 
 import sys
 from pathlib import Path
