@@ -1,0 +1,142 @@
+{
+  "_note": "Second held-out set, written after the v1 golden run and before the v2 changes, so v2 can be measured on questions it was not adjusted for. Same format as golden_set.json.",
+  "questions": [
+    {
+      "id": "f01",
+      "kind": "receipt",
+      "question": "How much was the total on October 8th?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R2",
+          "snippet": "Total $34.30"
+        }
+      ]
+    },
+    {
+      "id": "f02",
+      "kind": "receipt",
+      "question": "Did I get any bananas, and what did they cost?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R1",
+          "snippet": "Bananas, 3 lb: $1.86"
+        }
+      ]
+    },
+    {
+      "id": "f03",
+      "kind": "multi",
+      "question": "Which stores did I pay with a card at?",
+      "expected": [
+        {
+          "source": "receipts.json",
+          "section": "R1",
+          "snippet": "Paid by card"
+        },
+        {
+          "source": "receipts.json",
+          "section": "R2",
+          "snippet": "Paid by card"
+        }
+      ]
+    },
+    {
+      "id": "f04",
+      "kind": "guide",
+      "question": "Is it okay to throw away a receipt for something under warranty?",
+      "expected": [
+        {
+          "source": "receipt_filing.md",
+          "section": "How long to keep them",
+          "snippet": "manufacturer warranty"
+        }
+      ]
+    },
+    {
+      "id": "f05",
+      "kind": "guide",
+      "question": "Can I return a bottle of shampoo after opening it?",
+      "expected": [
+        {
+          "source": "returns_refunds.md",
+          "section": "Opened or used products",
+          "snippet": "unless they are defective"
+        }
+      ]
+    },
+    {
+      "id": "f06",
+      "kind": "guide",
+      "question": "What do I do with an expired coupon?",
+      "expected": [
+        {
+          "source": "shopping_routine.md",
+          "section": "Coupons",
+          "snippet": "Expired coupons are recycled"
+        }
+      ]
+    },
+    {
+      "id": "f07",
+      "kind": "confusable",
+      "question": "Where should ground coffee be stored?",
+      "expected": [
+        {
+          "source": "food_storage.md",
+          "section": "Dry goods",
+          "snippet": "opaque, sealed tin"
+        }
+      ]
+    },
+    {
+      "id": "f08",
+      "kind": "paraphrase",
+      "question": "An item I paid for never made it into my sack.",
+      "expected": [
+        {
+          "source": "checking_receipts.md",
+          "section": "Item missing from the bag",
+          "snippet": "Look in the car first"
+        }
+      ]
+    },
+    {
+      "id": "f09",
+      "kind": "paraphrase",
+      "question": "I misplaced a receipt, how do I replace it?",
+      "expected": [
+        {
+          "source": "receipt_filing.md",
+          "section": "Lost paperwork",
+          "snippet": "mark it UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "f10",
+      "kind": "out-of-domain",
+      "question": "How do I change a flat tire?",
+      "expected": []
+    },
+    {
+      "id": "f11",
+      "kind": "out-of-domain",
+      "question": "Who wrote Romeo and Juliet?",
+      "expected": []
+    },
+    {
+      "id": "f12",
+      "kind": "near-miss",
+      "question": "What did I buy at Home Depot?",
+      "expected": []
+    },
+    {
+      "id": "f13",
+      "kind": "near-miss",
+      "question": "How long is the dishwasher warranty?",
+      "expected": []
+    }
+  ]
+}

@@ -32,7 +32,7 @@ If the receipts file changes (a new store or item), the suggestions should chang
 
 ## Where to build it
 
-Build on **Project 2** ([`project2/receipt_bot.py`](../project2/receipt_bot.py)). Its code is
+Build on **Project 2** ([`ProjectMain/receipt_bot.py`](../ProjectMain/receipt_bot.py)). Its code is
 already split into small functions, and `session.receipts` gives you the loaded receipt data.
 Don't change the `ribot/` folder (Project 1 has been submitted).
 
@@ -58,16 +58,16 @@ whole words. Keep it simple and explainable; perfect accuracy isn't the goal.
 - [ ] The steering examples come from the receipts data (a test with different receipts gets different examples).
 - [ ] Off-topic questions are **not** sent to the model and **not** added to `session.bot.history`.
 - [ ] Commands (`/help`, `/receipts`, ...) and the empty/too-long checks still work as before.
-- [ ] New tests in `project2/tests/test_p2_steering.py`, and all existing tests still pass.
-- [ ] A short note at the end of [`project2/README.md`](../project2/README.md): what you built, and one limitation (for example, a question it gets wrong).
+- [ ] New tests in `ProjectMain/tests/test_p2_steering.py`, and all existing tests still pass.
+- [ ] A short note at the end of [`ProjectMain/README.md`](../ProjectMain/README.md): what you built, and one limitation (for example, a question it gets wrong).
 
 ## Running it
 
 From the repo root (see the main README for the uv setup):
 
 ```text
-python -m project2.receipt_bot
-python -m pytest project2/tests
+python -m ProjectMain.receipt_bot
+python -m pytest ProjectMain/tests
 ```
 
 **Run the tests with the API key turned off.** The tests expect offline mode; with a key in
