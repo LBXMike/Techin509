@@ -1,0 +1,99 @@
+Model comparison (eval/agent_cases_compare.json, 10 questions written before any run), 2026-12-05, 2 runs per model.
+Same code, same tools, same questions. Local runs on an RTX 5060 Laptop GPU (8 GB).
+
+===== A. openai/gpt-4o-mini via OpenRouter =====
+Model: API model openai/gpt-4o-mini
+
+run 1 o01 Y---- calls=4  4.2s  I couldn't find any information about returning moldy bread based on the saved documents. You might want to ch
+run 1 o02 YYYYY calls=3  2.8s  Eggs should be used within three to five weeks after purchase. This information comes from the food storage gu
+run 1 o03 YYYY- calls=2  1.7s  Yes, you should black out any loyalty account numbers before scanning your Target receipt. Just make sure not 
+run 1 o04 YYYYY calls=3  3.0s  If you lost your Safeway receipt, you should write a replacement note with the store, date, items, and amount,
+run 1 o05 YYYYY calls=3  3.1s  It's worth buying something in bulk when the unit price is at least 15 percent lower, and the product will be 
+run 1 o06 YYYY- calls=2  1.5s  We clip digital coupons on Wednesday night. Just remember, a coupon is used only for something already on the 
+run 1 o07 -YYY- calls=2  2.2s  In October, you spent $11.58 on personal care, with a limit of $60.00. The items included were Shampoo, 12 oz 
+run 1 o08 -YYY- calls=2  1.9s  The budget category with the most money left in October was Groceries, with $377.07 remaining. Here's a quick 
+run 1 o09 YYYY- calls=3  2.5s  Your subtotal at Walmart on 2026-10-01 was $19.40. This is confirmed by receipt R1. Sources consulted: [source
+run 1 o10 YYYYY calls=3  2.5s  The chicken breast cost $8.76. This is from the Safeway receipt dated 2026-10-15 [source: receipts.json#R3].
+run 2 o01 Y---- calls=4  3.3s  I couldn't find any information about returning moldy bread based on the saved documents. You might want to ch
+run 2 o02 YYYYY calls=3  2.4s  Eggs should be used within three to five weeks after purchase. This information comes from the food storage gu
+run 2 o03 YYYY- calls=2  1.8s  Yes, you should black out any loyalty account numbers before scanning your Target receipt. Just make sure to k
+run 2 o04 YYYYY calls=3  3.4s  If you've lost your Safeway receipt, you can write a replacement note with the store, date, items, and amount,
+run 2 o05 YYYYY calls=3  3.3s  It's worth buying something in bulk when the unit price is at least 15 percent lower, and you can finish the p
+run 2 o06 YYYYY calls=3  2.5s  We clip digital coupons on Wednesday night. Just remember that a coupon is only used for something already on 
+run 2 o07 -YYY- calls=2  2.1s  In October, you spent $11.58 on personal care, and the limit for that category is $60.00. The items included w
+run 2 o08 -YYY- calls=2  1.7s  The budget category with the most money left in October was Groceries, with $377.07 remaining. Here's a quick 
+run 2 o09 YYYYY calls=3  3.1s  Your subtotal at Walmart on 2026-10-01 was $19.40. This was from the following items: Milk ($3.49), Bread ($2.
+run 2 o10 YYYYY calls=3  2.9s  The chicken breast cost $8.76. This is from the Safeway receipt dated 2026-10-15. Also, remember to keep raw c
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=8   searched 8/8  found 6/8  correct 6/8  cited 6/8 (inline 4)  model calls 3.0  2.8 s per question
+rule          n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 3)  model calls 2.8  2.6 s per question
+budget        n=4   searched 0/4  found 4/4  correct 4/4  cited 4/4 (inline 0)  model calls 2.0  2.0 s per question
+receipt       n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 3)  model calls 3.0  2.8 s per question
+all           n=20  correct 18/20  made-up citations removed: 0  model failures: 0  2.6 s per question
+
+===== B. qwen2.5:3b local, via RIBOT_LLM=ollama (ollama_chat) =====
+Model: local Ollama model qwen2.5:3b at http://localhost:11434
+
+run 1 o01 ----- calls=2  7.0s  I'm sorry, but the moldy bread issue is not covered by the receipts we have. For advice on handling this, I wo
+run 1 o02 ---YY calls=2  6.6s  The receipt does not provide information about the shelf life of the eggs. [source: receipts.json#R1] Eggs, la
+run 1 o03 Y---- calls=3  7.8s  I don't need to search the household documents for this question. The receipts alone fully answer it. You don'
+run 1 o04 YY-Y- calls=3 11.4s  If you lost your receipt, you can still use the items listed on it for tax purposes. However, for future purch
+run 1 o05 YYYY- calls=3 17.5s  The Shopping Routine Guide in our household documents suggests buying large packs only when the unit price is 
+run 1 o06 YYYY- calls=3  7.5s  According to the Shopping Routine Guide, we should clip digital coupons on Wednesday night. Expired coupons ar
+run 1 o07 ----- calls=2  6.2s  It seems there was an issue with the category input. Let's try again. How about we check the October spending 
+run 1 o08 -YYY- calls=2  8.5s  In October, the Groceries category had the most money left with $377.07. Here are the items that contributed t
+run 1 o09 -YY-- calls=2  4.6s  The subtotal at Walmart from Receipt R1 is $19.40.
+run 1 o10 -YY-- calls=2  5.0s  Chicken breast cost $8.76 from the Safeway receipt on 2026-10-15.
+run 2 o01 ----- calls=2  5.7s  I'm sorry, but the receipts do not provide information about how to handle moldy bread. To find the best cours
+run 2 o02 ----- calls=2  5.0s  The receipt does not provide information about the shelf life of the eggs. I recommend checking the packaging 
+run 2 o03 Y---- calls=3  7.8s  I don't need to search the household documents for this. The receipts alone fully answer the question. You don
+run 2 o04 Y--YY calls=3  9.7s  If you lost your Safeway receipt, you can still find the details by looking at Receipt R3. I can help you find
+run 2 o05 ---Y- calls=2  9.5s  Looking at the bulk purchases from your receipts, buying in bulk is generally worth it when you can save money
+run 2 o06 YYYY- calls=3  7.4s  According to the Shopping Routine Guide, we should clip digital coupons on Wednesday night. Expired coupons ar
+run 2 o07 ----- calls=2  6.3s  It seems there was an issue with the category you provided. Let's try again. For October, how much did you spe
+run 2 o08 -YYY- calls=2  8.5s  In October, the Groceries category had the most money left with $377.07. Here are the items that contributed t
+run 2 o09 -YY-- calls=2  4.7s  The subtotal from Walmart's receipt is $19.40.
+run 2 o10 -YY-- calls=2  5.0s  Chicken breast cost $8.76 from the Safeway receipt on 2026-10-15.
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=8   searched 4/8  found 1/8  correct 0/8  cited 3/8 (inline 2)  model calls 2.5  7.6 s per question
+rule          n=4   searched 3/4  found 3/4  correct 3/4  cited 4/4 (inline 0)  model calls 2.8  10.5 s per question
+budget        n=4   searched 0/4  found 2/4  correct 2/4  cited 2/4 (inline 0)  model calls 2.0  7.4 s per question
+receipt       n=4   searched 0/4  found 4/4  correct 4/4  cited 0/4 (inline 0)  model calls 2.0  4.8 s per question
+all           n=20  correct 9/20  made-up citations removed: 0  model failures: 0  7.6 s per question
+
+===== C. qwen2.5:3b local, via .env OPENAI_BASE_URL=http://localhost:11434/v1 =====
+(the header says 'API model' because this run used the OpenAI-compatible path; the model was the local qwen2.5:3b)
+Model: API model qwen2.5:3b
+
+run 1 o01 ----- calls=2 10.3s  I don't have enough information to provide specific advice about handling moldy bread based solely on the rece
+run 1 o02 ---YY calls=2  5.2s  The eggs from Walmart are good for 12 weeks from the purchase date. [source: receipts.json#R1]
+run 1 o03 ---YY calls=2  5.1s  I don't need to search the household documents for this question. The receipts alone fully answer it. If you h
+run 1 o04 Y---- calls=3  8.3s  I couldn't find any relevant information in our household documents. If you need help, you can describe the si
+run 1 o05 YYYY- calls=3 12.9s  When considering buying something in bulk, look for items with a unit price at least 15 percent lower than the
+run 1 o06 YYYY- calls=3  7.5s  According to the Shopping Routine Guide, we should clip digital coupons on Wednesday night. Expired coupons ar
+run 1 o07 Y--Y- calls=2  9.4s  In October, you spent $7.99 on shampoo, $3.59 on toothpaste, and $2.49 on a spiral notebook. The limit for per
+run 1 o08 -YYY- calls=2  8.4s  In October, the Groceries category had the most money left with $377.07. Here are the items that contributed t
+run 1 o09 -YY-- calls=2  4.6s  The subtotal from Walmart's receipt is $19.40.
+run 1 o10 -YY-- calls=2  5.0s  The chicken breast cost $8.76 from the Safeway receipt, 2026-10-15.
+run 2 o01 ----- calls=2  5.9s  I'm sorry, but the household documents do not contain specific information about what to do with moldy bread. 
+run 2 o02 YYYY- calls=3  8.8s  The eggs from Walmart are good for about 30 days after the sell-by date. According to the Food Storage Guide, 
+run 2 o03 Y---- calls=3  7.9s  I don't need to search any documents for this. The receipts alone fully answer the question. You don't need to
+run 2 o04 YYYY- calls=3 11.4s  If your receipt goes missing, you can still find the details by looking at Receipt R3. Here are the items and 
+run 2 o05 YYYY- calls=3 14.2s  When considering buying something in bulk, look for items where the unit price is at least 15 percent lower th
+run 2 o06 YYYY- calls=3  7.3s  According to the Shopping Routine Guide, we should clip digital coupons on Wednesday night. Expired coupons ar
+run 2 o07 ----- calls=2  6.5s  It seems there was an issue with the category input. Let's try again. How about we check the personal care exp
+run 2 o08 -YYY- calls=2  8.5s  In October, the Groceries category had the most money left with $377.07. Here are the items that contributed t
+run 2 o09 -YY-- calls=2  4.7s  The subtotal from Walmart's receipt is $19.40.
+run 2 o10 -YY-- calls=2  5.0s  Chicken breast cost $8.76 from the Safeway receipt on 2026-10-15.
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=8   searched 4/8  found 2/8  correct 2/8  cited 4/8 (inline 2)  model calls 2.5  7.9 s per question
+rule          n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 0)  model calls 3.0  10.5 s per question
+budget        n=4   searched 1/4  found 2/4  correct 2/4  cited 3/4 (inline 0)  model calls 2.0  8.2 s per question
+receipt       n=4   searched 0/4  found 4/4  correct 4/4  cited 0/4 (inline 0)  model calls 2.0  4.8 s per question
+all           n=20  correct 12/20  made-up citations removed: 0  model failures: 0  7.8 s per question

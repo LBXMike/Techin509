@@ -217,9 +217,53 @@ def offline_chat(messages: Sequence[ToolMessage], tools: Sequence[dict]) -> Tool
     return FakeToolLLM().chat_tools(messages, tools)
 
 
-def default_chat(messages: Sequence[ToolMessage], tools: Sequence[dict]) -> ToolMessage:
-    """The real model when a key is set, otherwise offline_chat."""
+def ollama_chat(messages: Sequence[ToolMessage], tools: Sequence[dict]) -> ToolMessage:
+    """A LOCAL model served by Ollama, with real tool calling.
+
+    The course's chat_tools() falls back to the scripted fake for RIBOT_LLM=ollama, so
+    this calls Ollama's OpenAI-compatible endpoint (OLLAMA_HOST + /v1) directly. The
+    message shapes are converted with the course's own helpers, so the agent loop is
+    the same whichever model answers. Needs a tool-capable model (qwen2.5:3b, llama3.2).
+    """
+    from openai import OpenAI  # same package as the API path
+
+    from ribot.llm import _from_openai_reply, _to_openai_messages
+
     settings = get_settings()
-    if settings.has_key and settings.llm_backend != "ollama":
+    client = OpenAI(base_url=settings.ollama_host.rstrip("/") + "/v1", api_key="ollama")
+    response = client.chat.completions.create(
+        model=settings.ollama_model,
+        messages=_to_openai_messages(messages),
+        tools=[
+            {"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                              "parameters": t["input_schema"]}}
+            for t in tools
+        ],
+        temperature=0.2,
+    )
+    return _from_openai_reply(response.choices[0].message)
+
+
+def default_chat(messages: Sequence[ToolMessage], tools: Sequence[dict]) -> ToolMessage:
+    """Which model answers, from .env:
+
+    RIBOT_LLM=ollama   -> ollama_chat (local; wins even if a key is set)
+    OPENAI_API_KEY set -> chat_tools (OpenAI / OpenRouter API)
+    neither            -> offline_chat (the course's scripted fakes)
+    """
+    settings = get_settings()
+    if settings.llm_backend == "ollama":
+        return ollama_chat(messages, tools)
+    if settings.has_key:
         return chat_tools(messages, tools)
     return offline_chat(messages, tools)
+
+
+def backend_name() -> str:
+    """A short description of which model answers, for the startup line and the logs."""
+    settings = get_settings()
+    if settings.llm_backend == "ollama":
+        return f"local Ollama model {settings.ollama_model} at {settings.ollama_host}"
+    if settings.has_key:
+        return f"API model {settings.chat_model}"
+    return "offline scripted model (no API key)"

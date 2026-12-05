@@ -38,6 +38,37 @@ For an **OpenAI** key (starts with `sk-` but not `sk-or-`), only `OPENAI_API_KEY
 **No key?** Leave `OPENAI_API_KEY=` empty. The bot then runs offline with a stand-in model: commands and
 search work, but answers are just quotes from the top search result.
 
+### 1.3 Optional: run a local model with Ollama
+
+Instead of an online model, ReceiptBot can use a model running on your own computer with
+[Ollama](https://ollama.com): free, works offline, and your questions never leave the machine. It is
+**slower and makes more mistakes** than `gpt-4o-mini` (see "Local vs online" below).
+
+1. Install Ollama and download a model that can use tools (about 2 GB, once):
+   ```text
+   ollama pull qwen2.5:3b
+   ```
+2. Add two lines to `.env`. Your online-model lines can stay; `RIBOT_LLM=ollama` takes priority:
+   ```text
+   RIBOT_LLM=ollama
+   OLLAMA_MODEL=qwen2.5:3b
+   ```
+3. Start the bot as usual. The first line tells you which model is answering:
+   `ReceiptBot is ready (local Ollama model qwen2.5:3b at http://localhost:11434).`
+
+To go back to the online model, put `#` in front of `RIBOT_LLM=ollama`.
+
+**Local vs online.** On 10 new questions, 2 runs each, same bot:
+
+| | Correct | Time per question |
+|---|---|---|
+| `gpt-4o-mini` (online) | 18 of 20 | about 2.6 seconds |
+| `qwen2.5:3b` (local, RTX 5060 laptop GPU) | 21 of 40 | about 7.7 seconds |
+
+The local model sometimes skips the search and answers from general knowledge (for example "eggs are good
+for 12 weeks"; the guide says 3 to 5), and sometimes gives up on budget questions. Check its answers with
+`/trace`. Models that can't use tools (such as `gemma3:1b`) don't work at all.
+
 ## 2. Starting and stopping
 
 From the repository folder (`H-TECHIN509-2026`, the one that contains `ProjectMain`):
@@ -143,6 +174,9 @@ bot > Tools used for the last answer:
 | *Can't reach the model: this Python doesn't have the 'openai' package* | Started with the wrong Python | Section 1.1, or start with `.venv\Scripts\python` |
 | *Can't reach the model: the API key was rejected (401)* | Wrong key, or an OpenRouter key without `OPENAI_BASE_URL` | Section 1.2. Check for spaces or quotes around the key |
 | *Can't reach the model: ... ConnectionError* or *APIConnectionError* | No internet, or the service is down | Check your connection and try again. Your question was not saved |
+| *Can't reach Ollama at http://localhost:11434* | Ollama isn't running | Start the Ollama app, or run `ollama serve` |
+| *The local model ... isn't downloaded* | The model in `OLLAMA_MODEL` hasn't been pulled | Run the `ollama pull` command the message shows |
+| *The local model ... can't use tools* | That model doesn't support tool calling | Use `qwen2.5:3b` or `llama3.2` |
 | *No module named 'ProjectMain'* | The terminal is in the wrong folder | `cd` to the `H-TECHIN509-2026` folder (run `pwd` to check) |
 | *ReceiptBot can't start: ...* | The receipts file is missing or broken | The message names the receipt and field to fix |
 | Answers start with *"Based on the documents:"* and just quote text | No API key, so it's in offline mode | Add your key (section 1.2) |
@@ -159,4 +193,5 @@ None of these errors close the bot. Fix the cause, then ask again.
   Delete the files whenever you like.
 - With a key set, your question, recent conversation, receipts, and the found document sections are sent to
   the model provider.
+  With a local Ollama model, nothing is sent anywhere.
 - All receipts and documents in this project are synthetic examples.

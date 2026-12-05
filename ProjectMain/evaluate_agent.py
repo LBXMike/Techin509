@@ -12,6 +12,9 @@ type it. Checks per answer:
 - correct:  does the answer contain the expected fact?
 - cited:    does the answer carry at least one citation that passed the check?
 - inline:   did the MODEL cite (not just the automatic "Sources consulted:" line)?
+Plus model calls and seconds per question, and model failures (errors instead of answers).
+
+Works with any backend in .env, including a local model:  set RIBOT_LLM=ollama first.
 Plus the number of model calls, to see what each answer costs.
 
 Needs an API key: offline, the scripted FakeToolLLM always searches, so the scores
@@ -23,10 +26,12 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from ribot.config import get_settings
 
+from .agent import backend_name
 from .receipt_bot import handle_input, new_session
 
 EVAL_DIR = Path(__file__).resolve().parent / "eval"
@@ -49,7 +54,9 @@ def run_case(case: dict, folder: Path) -> dict:
         return real_chat(messages, declarations)
 
     session.bot.chat_fn = counting_chat
+    started = time.perf_counter()
     answer = handle_input(session, case["question"]).text
+    seconds = time.perf_counter() - started
     last = session.bot.last_answer
     steps = last.turn.steps if last and last.turn else ()
     searches = [s for s in steps if s.name == "search_documents"]
@@ -67,6 +74,8 @@ def run_case(case: dict, folder: Path) -> dict:
         "inline": bool(last and last.citations and not last.sources_added),
         "removed": len(last.removed_citations) if last else 0,
         "calls": calls,
+        "seconds": seconds,
+        "failed": bool(last and last.error),
         "answer": " ".join(answer.split()),
     }
 
@@ -83,18 +92,24 @@ def summarize(results: list[dict]) -> str:
             f"found {sum(r['found'] for r in rows)}/{n}  "
             f"correct {sum(r['correct'] for r in rows)}/{n}  "
             f"cited {sum(r['cited'] for r in rows)}/{n} (inline {sum(r['inline'] for r in rows)})  "
-            f"model calls {sum(r['calls'] for r in rows) / n:.1f} per question"
+            f"model calls {sum(r['calls'] for r in rows) / n:.1f}  "
+            f"{sum(r['seconds'] for r in rows) / n:.1f} s per question"
         )
     total = len(results)
     lines.append(f"{'all':<13} n={total:<3} correct {sum(r['correct'] for r in results)}/{total}  "
-                 f"made-up citations removed: {sum(r['removed'] for r in results)}")
+                 f"made-up citations removed: {sum(r['removed'] for r in results)}  "
+                 f"model failures: {sum(r['failed'] for r in results)}  "
+                 f"{sum(r['seconds'] for r in results) / max(total, 1):.1f} s per question")
     return "\n".join(lines)
 
 
 def main(argv: list[str]) -> int:
-    if not get_settings().has_key:
-        print("Needs a real API key in .env (offline, the scripted model always searches).")
+    settings = get_settings()
+    if not settings.has_key and settings.llm_backend != "ollama":
+        print("Needs a real model: an API key in .env, or RIBOT_LLM=ollama "
+              "(offline, the scripted model always searches).")
         return 2
+    print(f"Model: {backend_name()}\n")
     runs = int(argv[argv.index("--runs") + 1]) if "--runs" in argv else 1
     cases_path = EVAL_DIR / argv[argv.index("--cases") + 1] if "--cases" in argv else CASES_PATH
     results = []
@@ -106,7 +121,8 @@ def main(argv: list[str]) -> int:
                 marks = "".join(
                     "Y" if r[k] else "-" for k in ("searched", "found", "correct", "cited", "inline")
                 )
-                print(f"run {run} {r['id']} {marks} calls={r['calls']}  {r['answer'][:110]}")
+                print(f"run {run} {r['id']} {marks} calls={r['calls']} {r['seconds']:4.1f}s  "
+                      f"{r['answer'][:110]}")
     print("\n(marks: searched / found the expected section or tool / answer correct / cited / cited inline)\n")
     print(summarize(results))
     return 0

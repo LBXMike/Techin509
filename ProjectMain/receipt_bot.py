@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, NamedTuple
 
-from .agent import ChatFn
+from .agent import ChatFn, backend_name
 from .chatbot import ReceiptChatBot, build_system_prompt  # noqa: F401 - re-exported for tests
 from .conversation_store import CONVERSATIONS_DIR, ConversationFileError
 from .corpus import CorpusError
@@ -363,7 +363,8 @@ def main() -> int:
     except ReceiptDataError as e:
         print(f"ReceiptBot can't start: {e}")
         return 1
-    print("ReceiptBot is ready. Ask about your receipts, or type /help for commands.\n")
+    print(f"ReceiptBot is ready ({backend_name()}). Ask about your receipts, "
+          "or type /help for commands.\n")
     while True:
         try:
             raw = input("you > ")
