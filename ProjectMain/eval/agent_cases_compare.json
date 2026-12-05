@@ -1,0 +1,25 @@
+{
+  "_note": "Model comparison set (API gpt-4o-mini vs local Ollama), written 2026-12-05 BEFORE running either model on it. None of these questions appear in the earlier agent sets. Same fields as those files. Today is 2026-12-05.",
+  "cases": [
+    {"id": "o01", "kind": "receipt+rule", "question": "The bread I bought at Walmart was moldy when I opened it. What should I do?",
+     "source": "returns_refunds.md#spoiled-food", "answer_has": ["two days", "2 days"]},
+    {"id": "o02", "kind": "receipt+rule", "question": "How long are the eggs from Walmart good for?",
+     "source": "food_storage.md#dairy-and-eggs", "answer_has": ["three to five weeks", "3 to 5 weeks", "3-5 weeks"]},
+    {"id": "o03", "kind": "receipt+rule", "question": "Do I need to black out anything before scanning my Target receipt?",
+     "source": "receipt_filing.md#information-that-is-never-recorded", "answer_has": ["loyalty"]},
+    {"id": "o04", "kind": "receipt+rule", "question": "I lost my Safeway receipt. What should I do?",
+     "source": "receipt_filing.md#lost-paperwork", "answer_has": ["unverified"]},
+    {"id": "o05", "kind": "rule", "question": "When is it worth buying something in bulk?",
+     "source": "shopping_routine.md#buying-in-bulk", "answer_has": ["15 percent", "15%"]},
+    {"id": "o06", "kind": "rule", "question": "On which night do we clip coupons?",
+     "source": "shopping_routine.md#coupons", "answer_has": ["wednesday"]},
+    {"id": "o07", "kind": "budget", "question": "How much did I spend on personal care in October, and what is the limit?",
+     "source": null, "tool": "budget_check", "answer_has": ["11.58"]},
+    {"id": "o08", "kind": "budget", "question": "Which budget category had the most money left in October?",
+     "source": null, "tool": "budget_check", "answer_has": ["groceries"]},
+    {"id": "o09", "kind": "receipt", "question": "What was my subtotal at Walmart?",
+     "source": null, "answer_has": ["19.40", "19.4"]},
+    {"id": "o10", "kind": "receipt", "question": "How much did the chicken breast cost?",
+     "source": null, "answer_has": ["8.76"]}
+  ]
+}

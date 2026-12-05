@@ -25,6 +25,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Callable
 
+from ribot.config import get_settings
 from ribot.receipt_profile import build_profile_prompt
 
 from . import conversation_log
@@ -60,6 +61,19 @@ def model_error_message(error: Exception) -> str:
             "(see ProjectMain/USER_MANUAL.md)."
         )
     status = getattr(error, "status_code", None)
+    settings = get_settings()
+    if settings.llm_backend == "ollama":
+        model, host = settings.ollama_model, settings.ollama_host
+        if "does not support tools" in str(error):
+            return (f"The local model {model} can't use tools. Pick one that can, such as "
+                    "qwen2.5:3b or llama3.2, and set OLLAMA_MODEL in .env.")
+        if status == 404:
+            return f"The local model {model} isn't downloaded. Run: ollama pull {model}"
+        if isinstance(error, ConnectionError) or type(error).__name__ in (
+            "APIConnectionError", "APITimeoutError"
+        ):
+            return (f"Can't reach Ollama at {host}. Start the Ollama app (or run "
+                    "`ollama serve`), then ask again.")
     if status == 401:
         return (
             "Can't reach the model: the API key was rejected (401). Check OPENAI_API_KEY "

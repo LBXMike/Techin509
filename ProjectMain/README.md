@@ -27,7 +27,7 @@ bot > Tools used for the last answer:
 
 ```text
 .venv\Scripts\python -m ProjectMain.receipt_bot        # chat (offline if .env has no key)
-.venv\Scripts\python -m pytest ProjectMain/tests       # 207 tests, always offline, no key needed
+.venv\Scripts\python -m pytest ProjectMain/tests       # 217 tests, always offline, no key needed
 .venv\Scripts\python -m ProjectMain.evaluate_agent     # agent check with the real model (needs a key)
 ```
 
@@ -64,7 +64,7 @@ The model is `gpt-4o-mini` through OpenRouter when `.env` has a key, and the cou
 | Typed schemas for tool inputs and outputs | [`tools.py`](tools.py) | A Pydantic input model and output model per tool. The JSON schema the model sees is generated from the input model. Wrong, missing or extra arguments, crashes, and wrong output types all become a typed `ToolResult` error |
 | Tool registry: the retriever plus one more offline tool | `ToolRegistry` and `make_registry()` in [`tools.py`](tools.py) | `search_documents` (the retriever), `budget_check` (offline: spending by category vs the guide's limits), plus `days_since` and `list_documents`. The registry refuses tools that aren't read-only, and duplicate names |
 | Safe tool use | [`tools.py`](tools.py), [`agent.py`](agent.py) | Read-only tools only, so a poisoned document can't make the bot *do* anything. Inputs validated, results capped at 2,000 characters, at most 4 tool calls per question, and tool results labeled as data, not instructions |
-| Meaningful tests | [`tests/`](tests/): 207 tests | See the next section |
+| Meaningful tests | [`tests/`](tests/): 217 tests | See the next section |
 | Clean repo, no secrets | [`tests/test_repo_hygiene.py`](tests/test_repo_hygiene.py) | Every commit was checked: no keys in history. `.env`, `logs/` and `conversations/` are git-ignored, and a test fails if a key or `.env` is ever committed |
 
 ## Tests, by what they show
@@ -102,6 +102,50 @@ receipt-keeping answer listed `shopping_routine.md#bags`. The likely cause was t
 mention whether you searched"). Two fixes: the message now says "cite your sources as usual", and the fallback
 line lists only the best match of each search. On the new check set, the model cited inline in **12 of 16**
 answers (all 4 others got a correct fallback source). Budget answers still rely on the fallback (0 of 2 inline).
+
+## Local model with Ollama (after the final submission)
+
+`RIBOT_LLM=ollama` in `.env` sends the agent's tool calls to a local model through Ollama's OpenAI-compatible
+endpoint (`ollama_chat()` in [`agent.py`](agent.py)). The course's own `chat_tools()` falls back to the scripted
+fake for Ollama, so this path was added. The startup line names the model, and Ollama's three common
+failures (not running, model not downloaded, model can't use tools) get plain-language messages. Tests:
+[`tests/test_backends.py`](tests/test_backends.py) (no network: the OpenAI client is replaced by a fake).
+
+**Comparison** on [`agent_cases_compare.json`](eval/agent_cases_compare.json) (10 questions written before
+either model ran on them, 2 runs per model; full output in [`agent_results_compare.txt`](eval/agent_results_compare.txt)):
+
+| | Correct | Found the right section or tool | Seconds per question | Made-up citations removed |
+|---|---|---|---|---|
+| `gpt-4o-mini` (OpenRouter) | **18/20** | 18/20 | **2.6** | 0 |
+| `qwen2.5:3b` (local, RTX 5060 Laptop 8 GB), two separate runs of 2 | **21/40** (12/20, 9/20) | 22/40 | 7.6-7.8 | 0 |
+
+- **gpt-4o-mini** missed only the moldy-bread question (both runs): "moldy" doesn't match the guide's "Spoiled
+  food" section, the known keyword-search limit from section 6.
+- **qwen2.5:3b** answered receipt-only questions correctly (8/8) but often skipped the search on rule
+  questions and answered from general knowledge, inventing facts ("eggs are good for 12 weeks"; the guide says
+  3 to 5 weeks). It sometimes repeated the hidden search-check message to the user ("I don't need to search the
+  household documents..."), and twice sent `budget_check` an argument it doesn't have; the typed schema
+  rejected it, as designed, but the model gave up instead of retrying.
+**Does a bigger local model close the gap?** `qwen2.5:7b` (fits the 8 GB GPU, ran fully on it) against the
+other two, on 12 *more* new questions ([`agent_cases_7b.json`](eval/agent_cases_7b.json), 2 runs each; full output in
+[`agent_results_7b.txt`](eval/agent_results_7b.txt)):
+
+| | Correct (automatic) | Correct (hand-checked) | Cited inline by the model | Seconds per question |
+|---|---|---|---|---|
+| `gpt-4o-mini` | 24/24 | **24/24** | 9/24 | **2.7** |
+| `qwen2.5:7b` (local) | 19/24 | **17/24** | 14/24 | 11.5 |
+| `qwen2.5:3b` (local) | 16/24 | **14/24** | 5/24 | 8.8 |
+
+The hand check matters: "Is my Target receipt from 2026-10-08 still within our return deadline?" was answered
+"it is within" in **all four** local-model runs (it is 58 days old; the deadline is 21). Neither local model
+called `days_since`, and the automatic check passed the answer because it contains "21". `gpt-4o-mini` counted
+the days and said no, both times. **Verdict:** 7B is better than 3B (more correct, cites far more often) but
+still well behind `gpt-4o-mini`, 4× slower, and confidently wrong on a yes/no rule question, so the 7B model
+was removed again. `qwen2.5:3b` stays as the small offline option.
+
+- **What held up with the weaker model:** no crashes, no failed calls, and no made-up source got through.
+  The safety parts (typed tool inputs, read-only tools, the citation check) don't depend on the model being
+  good. Answer quality does.
 
 ## Design choices and limitations (final submission)
 
