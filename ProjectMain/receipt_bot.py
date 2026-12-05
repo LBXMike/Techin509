@@ -9,7 +9,7 @@ How the pieces fit (each function has one job):
         validate_input()   empty / too long -> InvalidInputError
         parse_command()    "/save october" -> ("/save", "october")
         COMMANDS[...]      one table: name -> (description, handler)
-        ask()              normal question -> model, history updated
+        ask()              normal question -> agent loop (agent.py), history updated
 
 Memory: `session.bot.history` is the single source of truth. It always starts with the
 system message (profile + receipts) followed by user/assistant turns. Every model call
@@ -43,6 +43,9 @@ from .receipts import ReceiptDataError, format_receipts, load_receipts, receipts
 from .corpus import CorpusError, build_chunks
 from .retrieval import Retriever, format_hits
 
+# New in Weeks 8-10: the model decides when to use a tool.
+from .agent import AgentTurn, ChatFn, default_chat, make_tools, run_agent
+
 MAX_INPUT_CHARS = 500
 DEFAULT_SAVE_NAME = "latest"
 
@@ -70,8 +73,12 @@ class Session:
     # Steering: was the previous question on topic? Lets a follow-up like
     # "How much was that?" through. Blocked questions set it to False.
     last_was_receipt: bool = False
-    # Week 8: built on the first /search, then reused.
+    # Week 8: built on first use (see get_retriever), then reused.
     retriever: Retriever | None = None
+    # Weeks 8-10: which model answers (tests pass a scripted one), and the tool
+    # trace of the last answer, shown by /trace.
+    chat_fn: ChatFn = default_chat
+    last_turn: AgentTurn | None = None
 
 
 class InvalidInputError(ValueError):
@@ -170,16 +177,32 @@ def cmd_load(session: Session, arg: str) -> Reply:
     return Reply(f"Loaded {len(turns)} message(s) from conversations/{path.name}.")
 
 
+def get_retriever(session: Session) -> Retriever:
+    """The session's search index, built the first time it is needed.
+
+    Raises CorpusError if the documents can't be read.
+    """
+    if session.retriever is None:
+        session.retriever = Retriever(build_chunks(session.receipts))
+    return session.retriever
+
+
 def cmd_search(session: Session, arg: str) -> Reply:
     """Show the best-matching documents with their sources. Never added to history."""
     if not arg:
         return Reply("Usage: /search [question], for example: /search how long to keep receipts")
-    if session.retriever is None:
-        try:
-            session.retriever = Retriever(build_chunks(session.receipts))
-        except CorpusError as e:
-            return Reply(f"Search is unavailable: {e}")
-    return Reply(format_hits(session.retriever.search(arg)))
+    try:
+        retriever = get_retriever(session)
+    except CorpusError as e:
+        return Reply(f"Search is unavailable: {e}")
+    return Reply(format_hits(retriever.search(arg)))
+
+
+def cmd_trace(session: Session, arg: str) -> Reply:
+    """Show which tools the model used for the last answer, and what they returned."""
+    if session.last_turn is None:
+        return Reply("Nothing to trace yet. Ask a question first.")
+    return Reply("Tools used for the last answer:\n" + session.last_turn.trace())
 
 
 def cmd_exit(session: Session, arg: str) -> Reply:
@@ -197,6 +220,7 @@ COMMANDS: dict[str, Command] = {
     "/help": Command("show this list of commands", cmd_help),
     "/receipts": Command("list the receipts ReceiptBot can see", cmd_receipts),
     "/search": Command("search receipts and guides, with sources: /search [question]", cmd_search),
+    "/trace": Command("show which tools the bot used for its last answer", cmd_trace),
     "/history": Command("print the conversation history the model sees", cmd_history),
     "/save": Command("save the conversation: /save [name] (default: latest)", cmd_save),
     "/load": Command("load a saved conversation: /load [name] (default: latest)", cmd_load),
@@ -288,11 +312,28 @@ def is_card_question(text: str) -> bool:
     return bool(_words(text) & CARD_WORDS) and not is_payment_method_question(text)
 
 
+LIBRARY_WORDS = frozenset({"document", "documents", "guide", "guides"})
+
+
+def guides_can_answer(session: Session, text: str) -> bool:
+    """True if document search finds a relevant match (e.g. a returns question).
+
+    Reuses the Week 8 coverage threshold, so "capital of France" still finds nothing.
+    """
+    try:
+        return bool(get_retriever(session).search(text, k=1))
+    except CorpusError:
+        return False
+
+
 def is_on_topic(session: Session, text: str) -> bool:
     """Should this question go to the model? See the checks above."""
     if is_receipt_question(text, session.receipts) or mentions_own_name(text):
         return True
-    return session.last_was_receipt and is_follow_up(text)
+    if session.last_was_receipt and is_follow_up(text):
+        return True
+    # Weeks 8-10: questions about the documents, or that the documents can answer.
+    return bool(_words(text) & LIBRARY_WORDS) or guides_can_answer(session, text)
 
 
 def steering_message(receipts: list[dict]) -> str:
@@ -311,8 +352,18 @@ def steering_message(receipts: list[dict]) -> str:
 # --- Routing ---------------------------------------------------------------------
 
 def ask(session: Session, question: str) -> Reply:
-    """Send a question to the model. reply() appends the question and answer to history."""
-    return Reply(session.bot.reply(question))
+    """Answer with the agent loop; save only the question and final answer to history.
+
+    Tool calls stay out of history (they are in session.last_turn for /trace), so
+    /save, /load and /history work exactly as before.
+    """
+    system_prompt = session.bot.history[0]["content"]
+    tools = make_tools(lambda: get_retriever(session))
+    turn = run_agent(question, system_prompt, session.bot.history[1:], tools, session.chat_fn)
+    session.last_turn = turn
+    session.bot.add_turn("user", question)
+    session.bot.add_turn("assistant", turn.answer)
+    return Reply(turn.answer)
 
 
 def handle_input(session: Session, raw: str) -> Reply:
