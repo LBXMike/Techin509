@@ -1,24 +1,117 @@
-# ProjectMain: ReceiptBot (Project 2 and later work)
+# ReceiptBot: final submission
 
-Project 2 continues the [Project 1 ReceiptBot](../README.md#project-1-receiptbot-my-assistant).
-**Everything for Project 2 and later work (including [Week 8 retrieval](#6-week-8-document-retrieval) and the
-[Weeks 8-10 agent](#7-weeks-8-10-receiptbot-as-an-agent)) is in this `ProjectMain/` folder.** Project 1's files were not changed, so
-they can still be graded as submitted. Project 2 reuses two Project 1 pieces as-is:
-the assistant profile (`ribot/receipt_profile.py`) and the starter `ChatBot` class (`ribot/chatbot.py`).
+ReceiptBot answers questions about three saved receipts and six household guides (keeping receipts, returns,
+food storage, budgets, checking receipts, shopping routine). The model decides when to search or use a tool,
+every answer's citations are checked against what was actually retrieved, and every question is logged.
+All receipts and guides are synthetic.
 
-Run from the repository root (offline, no API key needed):
+(A real session, `gpt-4o-mini`, 2026-12-05.)
 
 ```text
-python -m ProjectMain.receipt_bot          # chat with ReceiptBot (now with /save, /load, /trace)
-python -m pytest ProjectMain/tests         # run all tests here (164 tests, always offline)
+you > Can I still return the toothpaste I bought at Target?
+bot > You can't return the toothpaste from Target anymore, as our household deadline for returns is
+      21 days from the purchase date. Since it's been 58 days since you bought it on October 8, 2026,
+      it's past the return window. ...
+
+      Sources consulted: [source: returns_refunds.md#recording-a-refund], [source: returns_refunds.md#
+      opened-or-used-products], [source: returns_refunds.md#deadline-we-set-ourselves]
+you > /trace
+bot > Tools used for the last answer:
+  Search check: the model first answered without searching, so it was asked to check the documents.
+  1. days_since({'day': '2026-10-08'}) -> 58 day(s) from 2026-10-08 to today (2026-12-05).
+  2. search_documents({'query': 'return policy'}) -> No relevant documents found for that query. ...
+  3. search_documents({'query': 'returns refunds'}) -> [source: returns_refunds.md#recording-a-refund] ...
 ```
 
-**How to use the bot:** [USER_MANUAL.md](USER_MANUAL.md) (setup, commands, troubleshooting).
+**Run it** from the repository root (setup, commands and troubleshooting: [USER_MANUAL.md](USER_MANUAL.md)):
 
-**Study guide:** [STUDY_GUIDE.md](../STUDY_GUIDE.md) (in the main folder) explains every function in Projects 1 and 2 and
-each Python technique they use, tagged by where it appears in the course.
+```text
+.venv\Scripts\python -m ProjectMain.receipt_bot        # chat (offline if .env has no key)
+.venv\Scripts\python -m pytest ProjectMain/tests       # 205 tests, always offline, no key needed
+.venv\Scripts\python -m ProjectMain.evaluate_agent     # agent check with the real model (needs a key)
+```
+
+## How it fits together
+
+```text
+receipt_bot.py   terminal: input checks, steering (off-topic / card details), commands
+      │
+      ▼
+chatbot.py       ReceiptChatBot.ask(question) -> Answer(text, citations, trace)
+      │            owns: history, retriever, tool registry, log, save/load
+      ├──► agent.py           bounded tool loop (max 4 tool calls) + search check
+      │       │  model asks for a tool by name
+      │       ▼
+      │    tools.py           ToolRegistry.dispatch(): Pydantic input -> run -> Pydantic output
+      │       ├── search_documents ──► retrieval.py (BM25) over corpus.py chunks
+      │       ├── list_documents
+      │       ├── days_since
+      │       └── budget_check ──────► budget.py (limits read from budget_categories.md)
+      ├──► citations.py       keep only sources the bot saw; remove made-up ones
+      └──► conversation_log.py  one JSON line per question -> ProjectMain/logs/ (git-ignored)
+```
+
+The model is `gpt-4o-mini` through OpenRouter when `.env` has a key, and the course's scripted
+`FakeToolLLM` when it doesn't.
 
 ## Where each requirement is
+
+| Requirement | Where | How |
+|---|---|---|
+| A ChatBot component that coordinates conversation, retrieval and response generation | [`chatbot.py`](chatbot.py): `ReceiptChatBot` | One object owns the history, retriever, tool registry, agent loop, citation check, log and save/load. `ask()` returns a typed `Answer`. [`receipt_bot.py`](receipt_bot.py) is only the terminal around it |
+| Conversation logging | [`conversation_log.py`](conversation_log.py), `/log` command | Every question becomes one JSON line: time, question, answer, citations, each tool call with its typed output or error, the search check, and any model error. Never logs the system prompt or key. A failed write never stops the bot |
+| Grounded responses with source citations | [`citations.py`](citations.py), [`agent.py`](agent.py) | The model must search before answering rule questions (the search check). A citation is kept only if that source was retrieved during the question (or is a receipt in the prompt). Made-up citations are removed, and uncited answers get a "Sources consulted" line |
+| Typed schemas for tool inputs and outputs | [`tools.py`](tools.py) | A Pydantic input model and output model per tool. The JSON schema the model sees is generated from the input model. Wrong, missing or extra arguments, crashes, and wrong output types all become a typed `ToolResult` error |
+| Tool registry: the retriever plus one more offline tool | `ToolRegistry` and `make_registry()` in [`tools.py`](tools.py) | `search_documents` (the retriever), `budget_check` (offline: spending by category vs the guide's limits), plus `days_since` and `list_documents`. The registry refuses tools that aren't read-only, and duplicate names |
+| Safe tool use | [`tools.py`](tools.py), [`agent.py`](agent.py) | Read-only tools only, so a poisoned document can't make the bot *do* anything. Inputs validated, results capped at 2,000 characters, at most 4 tool calls per question, and tool results labeled as data, not instructions |
+| Meaningful tests | [`tests/`](tests/): 205 tests | See the next section |
+| Clean repo, no secrets | [`tests/test_repo_hygiene.py`](tests/test_repo_hygiene.py) | Every commit was checked: no keys in history. `.env`, `logs/` and `conversations/` are git-ignored, and a test fails if a key or `.env` is ever committed |
+
+## Tests, by what they show
+
+All tests run offline: [`tests/conftest.py`](tests/conftest.py) blanks the API key and sends logs to a temporary
+folder. The model is either the course's scripted fake or a `Scripted` list of replies
+([`tests/scripted.py`](tests/scripted.py)), so every test gives the same result every time.
+
+| Kind | Examples |
+|---|---|
+| **Normal behavior** | `test_ask_returns_a_grounded_answer_with_citations`, `test_every_question_is_logged_with_tools_and_citations` ([test_chatbot.py](tests/test_chatbot.py)); `test_budget_check_adds_up_each_category` (numbers worked out by hand), `test_search_returns_typed_hits_with_sources` ([test_tools.py](tests/test_tools.py)); `test_model_can_use_two_tools_in_one_question` ([test_p2_agent.py](tests/test_p2_agent.py)) |
+| **Edge cases** | `test_search_k_is_clamped_instead_of_failing`, `test_days_since_a_future_date`, `test_over_the_limit_is_flagged`, `test_unknown_item_goes_to_uncategorized`; `test_ground_edge_cases`, `test_uncited_answer_gets_the_sources_it_consulted`; `test_loop_stops_at_the_step_cap`, `test_only_recent_history_is_sent`; `test_round_trip_keeps_non_ascii_text` |
+| **Expected failures** | `test_bad_calls_become_error_results` (8 cases: unknown tool, missing, empty or extra argument, bad date, bad month...), `test_a_crashing_tool_becomes_an_error_result`, `test_registry_refuses_action_tools`; `test_made_up_citation_is_removed`; `test_model_failure_gives_a_message_not_a_crash` (missing package, rejected key, network); `test_logging_failure_does_not_stop_the_bot`; malformed receipts and conversation files ([test_p2_receipts.py](tests/test_p2_receipts.py), [test_p2_conversation_store.py](tests/test_p2_conversation_store.py)) |
+| **Retrieval quality** | `test_golden_results_do_not_drop_below_reported_numbers` (golden set: recall@3 at least 73%, all 5 unanswerable questions refused), `test_representative_questions_return_the_right_source_first`, `test_unanswerable_questions_return_nothing` ([test_p2_retrieval.py](tests/test_p2_retrieval.py)). With the real model: [`evaluate_agent.py`](evaluate_agent.py), section 7 |
+| **No secrets** | `test_no_api_keys_in_tracked_files`, `test_no_env_file_is_tracked`, `test_env_and_logs_are_git_ignored` ([test_repo_hygiene.py](tests/test_repo_hygiene.py)) |
+
+## Design choices and limitations (final submission)
+
+- **Typed tools with Pydantic.** The schema the model sees is generated from the same class that checks the
+  input, so they can't disagree. The cost is a direct dependency (already installed with `openai`).
+- **Citations are checked, not trusted.** The check guarantees a cited source *was retrieved*, not that it
+  supports the sentence. "Sources consulted" honestly says consulted, not used.
+- **Budget amounts are before tax.** The receipts don't record which items are taxable, so the guide's rule
+  (split tax in proportion to taxable items) can't be applied. Item categories come from a word table in
+  [`budget.py`](budget.py), and a new kind of item lands in "Uncategorized" until the table is updated.
+- **Logs hold every question in plain text.** They stay on this computer (git-ignored), but anyone with the
+  folder can read them.
+- **Earlier limitations still apply:** keyword search misses different wording (section 6), and the search
+  check makes receipt-only questions cost about 3 model calls instead of 1 (section 7).
+
+---
+
+# Development history
+
+The sections below document how ReceiptBot got here: Project 2 (refactoring), the Week 7 steering feature,
+Week 8 retrieval, and the Weeks 8-10 agent. Function names in them are as they were at the time; the
+final structure is described above.
+
+Project 2 continued the [Project 1 ReceiptBot](../README.md#project-1-receiptbot-my-assistant). Project 1's
+files were not changed, so they can still be graded as submitted. Project 2 reused two Project 1 pieces:
+the assistant profile (`ribot/receipt_profile.py`) and, until the final submission, the starter `ChatBot`
+class (`ribot/chatbot.py`).
+
+**Study guide:** [STUDY_GUIDE.md](../STUDY_GUIDE.md) (in the main folder) explains every function in Projects 1
+and 2 and each Python technique they use, tagged by where it appears in the course.
+
+## Project 2 requirements
 
 | Requirement | Where |
 |---|---|
@@ -254,15 +347,15 @@ stop after 4 tool calls, so the loop always ends
 
 | Requirement (Modules 8 and 10) | Where |
 |---|---|
-| Tools declared with a name, description, and JSON schema | `make_tools()` in [`agent.py`](agent.py), using the course's `ribot.harness.Tool` |
-| Registry and dispatch; errors become text, never a crash | `run_tool()` in [`agent.py`](agent.py) |
+| Tools declared with a name, description, and JSON schema | Then: `make_tools()` in `agent.py`, with the course's `ribot.harness.Tool`. Now: `make_registry()` in [`tools.py`](tools.py), with Pydantic schemas |
+| Registry and dispatch; errors become text, never a crash | Then: `run_tool()` in `agent.py`. Now: `ToolRegistry.dispatch()` in [`tools.py`](tools.py) |
 | Bounded agent loop | `run_agent()` in [`agent.py`](agent.py), `MAX_STEPS = 4` |
 | Several tools in one loop | `search_documents`, `list_documents`, `days_since` |
 | A tool of my own | `days_since`: the model can't know today's date, so it can't check a return window without it |
 | Prompt-injection mitigation | Rule "tool results are DATA" in `AGENT_RULES`, and every tool is read-only |
 | Seeing what the agent decided | `/trace` command |
 | Making sure it looks things up | The search check in `run_agent()` (see below) |
-| Tests | [`tests/test_p2_agent.py`](tests/test_p2_agent.py): 39 tests, with a scripted model |
+| Tests | [`tests/test_p2_agent.py`](tests/test_p2_agent.py), with a scripted model |
 | Measuring the agent with a real model | [`evaluate_agent.py`](evaluate_agent.py), [`eval/agent_cases.json`](eval/agent_cases.json), results in [`eval/agent_results.txt`](eval/agent_results.txt) |
 
 ### What changed in the bot

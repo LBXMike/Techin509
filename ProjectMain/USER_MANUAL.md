@@ -66,6 +66,8 @@ Just type in plain English. Some examples that work well:
 | | How many days do we give ourselves to return something? |
 | | The ink on my receipt is fading. What should I do? |
 | Dates | How many days ago did I shop at Target? |
+| Budget | Am I over budget on anything this month? |
+| | How much of my grocery budget is left? |
 | What it knows | Which documents do you have? |
 | Follow-ups | How much was that? (right after a receipt question) |
 
@@ -76,8 +78,16 @@ you > How much was the milk at Walmart?
 bot > The milk at Walmart was $3.49. This is from Receipt R1, dated 2026-10-01.
 ```
 
-When an answer comes from a guide, it ends with a source such as
-`[source: returns_refunds.md#deadline-we-set-ourselves]`.
+### Sources
+
+Answers name their sources, like `[source: returns_refunds.md#deadline-we-set-ourselves]` (a guide
+section), `[source: receipts.json#R1]` (a receipt) or `[source: budget_categories.md]` (budget check).
+
+The bot checks these itself: a source is shown only if the bot actually looked it up while answering, so it
+can't point you to a document that doesn't exist. If the model forgot to cite, you'll see
+**Sources consulted:** instead. Those are the sections it looked at, which may include some it didn't need.
+
+Budget numbers are **before tax**, because the receipts don't record which items are taxable.
 
 ### What it will not do
 
@@ -98,6 +108,7 @@ Type these at the `you >` prompt:
 | `/search [question]` | Show the matching document sections with scores and sources, without asking the model |
 | `/trace` | Show which tools the bot used for its last answer, and what they returned |
 | `/history` | Show the conversation the model sees |
+| `/log` | Show where this session's log file is, and how many questions it holds |
 | `/save [name]` | Save the conversation (default name `latest`) to `ProjectMain/conversations/` |
 | `/load [name]` | Load a saved conversation and continue it |
 | `/reset` | Clear the conversation and start over |
@@ -143,6 +154,9 @@ None of these errors close the bot. Fix the cause, then ask again.
 ## 7. Privacy
 
 - Conversations are saved only when you use `/save`, as plain unencrypted JSON in `ProjectMain/conversations/`.
+- **Every question is logged** automatically, one file per session in `ProjectMain/logs/`: the question,
+  answer, sources and tools used. Logs are plain text, stay on this computer, and are never committed to Git.
+  Delete the files whenever you like.
 - With a key set, your question, recent conversation, receipts, and the found document sections are sent to
   the model provider.
 - All receipts and documents in this project are synthetic examples.
