@@ -3,6 +3,7 @@
 No network: the OpenAI client is replaced by a fake that records the request.
 """
 
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -85,7 +86,8 @@ class FakeOpenAI:
 
 
 def test_ollama_request_uses_the_local_endpoint_and_tools(monkeypatch, use_ollama):
-    monkeypatch.setattr("openai.OpenAI", FakeOpenAI)
+    # A stand-in `openai` module, so this works even where openai isn't installed.
+    monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(OpenAI=FakeOpenAI))
     reply = ollama_chat(MESSAGES, TOOLS)
     sent = FakeOpenAI.last
     assert sent["base_url"] == "http://localhost:11434/v1"
