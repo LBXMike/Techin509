@@ -40,11 +40,22 @@ from .conversation_store import (
     turns_only,
 )
 from .corpus import RECEIPTS_SOURCE, build_chunks
-from .receipts import format_receipts, load_receipts
-from .retrieval import Hit, Retriever
+from .receipts import format_receipt, format_receipts, load_receipts
+from .retrieval import Hit, Retriever, tokenize
+from .budget import months_in
 from .tools import SearchOutput, make_registry
 
 BUDGET_SOURCE = "budget_categories.md"
+MIN_SHARED_WORDS = 2  # answer and source must share this many content words
+
+
+def related(answer: str, source_text: str) -> bool:
+    """True if the answer shares at least MIN_SHARED_WORDS content words with the source.
+
+    Uses the search's own tokenizer (no stopwords, word endings trimmed), so "Could you
+    tell me which item?" shares nothing with a budget section and gets no source line.
+    """
+    return len(set(tokenize(answer)) & set(tokenize(source_text))) >= MIN_SHARED_WORDS
 
 
 def build_system_prompt(receipts: list[dict]) -> str:
@@ -123,6 +134,7 @@ class ReceiptChatBot:
         # LOG_DIR is read at call time, so tests can point it at a temporary folder.
         self.log = ConversationLog(log_dir if log_dir is not None else conversation_log.LOG_DIR)
         self.retriever: Retriever | None = None  # built on first use
+        self.today = today
         self.registry = make_registry(self.get_retriever, self.receipts, today)
         self.last_answer: Answer | None = None
 
@@ -147,21 +159,30 @@ class ReceiptChatBot:
         returns an Answer with `error` set, is logged, and is NOT added to history.
         """
         try:
-            turn = run_agent(question, self.system_prompt, self.history[1:], self.registry,
-                             self.chat_fn)
+            turn = run_agent(question, self.system_prompt + self._date_note(),
+                             self.history[1:], self.registry, self.chat_fn)
         except Exception as e:  # noqa: BLE001 - any model failure: explain, keep running
             answer = Answer(text=model_error_message(e), error=f"{type(e).__name__}: {e}")
         else:
             # Fallback sources if the model cites nothing: the BEST match of each search
-            # (not every hit, which listed unrelated sections), and the budget guide if
-            # budget_check ran.
+            # (not every hit, which listed unrelated sections), but only if the answer
+            # shares real words with it (a clarifying question shares none), and the
+            # budget guide if budget_check ran.
             consulted = []
             for step in turn.steps:
                 output = step.result.output
                 if step.result.ok and isinstance(output, SearchOutput) and output.hits:
-                    consulted.append(output.hits[0].source_id)
+                    best = output.hits[0]
+                    if related(turn.answer, best.text):
+                        consulted.append(best.source_id)
                 elif step.result.ok and step.name == "budget_check":
                     consulted.append(BUDGET_SOURCE)
+            # Receipts are always in the prompt, so an answer about a receipt can name it:
+            # it must mention the store and share real words with that receipt.
+            for receipt in self.receipts:
+                text = format_receipt(receipt)
+                if receipt["store"].lower() in turn.answer.lower() and related(turn.answer, text):
+                    consulted.append(f"{RECEIPTS_SOURCE}#{receipt['id']}")
             grounded = ground(turn.answer, self._allowed_sources(turn), consulted)
             answer = Answer(grounded.text, tuple(grounded.citations), turn,
                             tuple(grounded.removed), sources_added=grounded.added_sources)
@@ -170,6 +191,23 @@ class ReceiptChatBot:
         self.last_answer = answer
         self.log.write(self._record(question, answer))
         return answer
+
+    def _date_note(self) -> str:
+        """Today's date and the months the receipts cover, added to every prompt.
+
+        Without it the model treated "this month" as October (the receipts' month) when
+        it was December, and reported October's total as "so far this month".
+        """
+        today = self.today()
+        months = [date.fromisoformat(m + "-01").strftime("%B %Y") for m in months_in(self.receipts)]
+        return (
+            f"\n\n## Today\nToday is {today:%A, %B} {today.day}, {today.year} "
+            f"({today.isoformat()}). The receipts cover: {', '.join(months)}.\n"
+            "Read 'today', 'this month', 'this week' and 'recently' against today's date. "
+            "If no receipt falls in the period the user asks about, say so plainly, for "
+            f"example \"You don't have any receipts from {today:%B %Y}; the latest are from "
+            f"{months[-1]}.\" Never describe another month's purchases as this month's.\n"
+        )
 
     def _allowed_sources(self, turn: AgentTurn) -> dict[str, str]:
         """Sources the model may cite for this answer: id -> title."""

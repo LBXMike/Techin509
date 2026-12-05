@@ -23,3 +23,5 @@ chroma/
 
 # Your private documents — keep real/PII data OUT of the repo
 data/my_docs/
+# Your real receipts (RECEIPTS_PATH can point here) - never committed
+data/my_receipts/

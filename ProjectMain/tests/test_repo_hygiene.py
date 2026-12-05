@@ -35,7 +35,8 @@ def test_no_env_file_is_tracked():
 
 
 def test_env_and_logs_are_git_ignored():
-    for path in (".env", "ProjectMain/logs/x.jsonl", "ProjectMain/conversations/x.json"):
+    for path in (".env", "ProjectMain/logs/x.jsonl", "ProjectMain/conversations/x.json",
+                 "data/my_receipts/receipts.json"):
         result = subprocess.run(["git", "check-ignore", "-q", path], cwd=REPO)
         assert result.returncode == 0, f"{path} is not git-ignored"
 

@@ -12,6 +12,7 @@ system prompt. No search index is needed for this first version.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 RECEIPTS_PATH = Path(__file__).resolve().parent.parent / "data" / "receipts" / "receipts.json"
@@ -63,9 +64,22 @@ def validate_receipts(receipts: object) -> list[dict]:
     return receipts
 
 
-def load_receipts(path: Path = RECEIPTS_PATH) -> list[dict]:
-    """Read and validate the receipts file."""
-    path = Path(path)
+def receipts_path() -> Path:
+    """Which receipts file to use: RECEIPTS_PATH in .env, or the repo's sample file.
+
+    Real receipts should stay on your own computer (docs/SCOPING.md): point
+    RECEIPTS_PATH at a file outside the repo, or inside data/my_receipts/ (git-ignored).
+    A relative path is read from the folder you start the bot in.
+    """
+    import ribot.config  # noqa: F401 - loads .env into the environment
+
+    value = os.environ.get("RECEIPTS_PATH", "").strip().strip('"')
+    return Path(value).expanduser() if value else RECEIPTS_PATH
+
+
+def load_receipts(path: Path | None = None) -> list[dict]:
+    """Read and validate the receipts file (default: receipts_path())."""
+    path = receipts_path() if path is None else Path(path)
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)

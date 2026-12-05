@@ -1,0 +1,25 @@
+{
+  "_note": "Scope-fix set, written 2026-12-05 BEFORE the fixes and run on the code before and after them. Targets the problems found when checking docs/SCOPING.md: 'this month' answered with October, search-check wording leaking into answers, and a 'Sources consulted' line on clarifying questions. `answer_not`: the answer must contain none of these. Leaks are counted for every case. Today is 2026-12-05; all receipts are from October 2026.",
+  "cases": [
+    {"id": "p01", "kind": "date", "question": "What did I buy this month?",
+     "source": null, "answer_has": ["no receipts", "don't have any", "do not have any", "no purchases", "none", "not have any"]},
+    {"id": "p02", "kind": "date", "question": "How much have I spent so far this month?",
+     "source": null, "answer_has": ["no receipts", "don't have any", "do not have any", "no purchases", "$0", "nothing", "not have any"]},
+    {"id": "p03", "kind": "date", "question": "How many days ago did I shop at Safeway?",
+     "source": null, "answer_has": ["51"]},
+    {"id": "p04", "kind": "clarify", "question": "How much was that item?",
+     "source": null, "answer_has": ["which"], "answer_not": ["Sources consulted"]},
+    {"id": "p05", "kind": "clarify", "question": "What did that store charge me?",
+     "source": null, "answer_has": ["which"], "answer_not": ["Sources consulted"]},
+    {"id": "p06", "kind": "receipt", "question": "What was the most expensive item at Safeway?",
+     "source": null, "answer_has": ["coffee"]},
+    {"id": "p07", "kind": "receipt", "question": "How many items did I buy at Safeway?",
+     "source": null, "answer_has": ["5", "five"]},
+    {"id": "p08", "kind": "receipt", "question": "Which store did I go to first in October?",
+     "source": null, "answer_has": ["walmart"]},
+    {"id": "p09", "kind": "receipt+rule", "question": "Can I still return the coffee from Safeway?",
+     "source": "returns_refunds.md#deadline-we-set-ourselves", "answer_has": ["21"]},
+    {"id": "p10", "kind": "receipt+rule", "question": "How long should I keep the receipt for the paper towels?",
+     "source": "receipt_filing.md#how-long-to-keep-them", "answer_has": ["one year", "1 year"]}
+  ]
+}
