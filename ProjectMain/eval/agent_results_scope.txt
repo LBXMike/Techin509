@@ -1,0 +1,191 @@
+Scope fixes (after checking docs/SCOPING.md), openai/gpt-4o-mini via OpenRouter, 2026-12-05, 2 runs per set.
+
+===== 1. agent_cases_scope.json BEFORE the fixes (main, search check v1) =====
+Model: API model openai/gpt-4o-mini
+
+run 1 p01 YY-YY calls=3  8.2s  You have three receipts from October 2026: 1. **Walmart, 2026-10-01**: - Milk, whole, 1 gallon: $3.49 - Bread,
+run 1 p02 -Y-Y- calls=2  2.2s  So far this month, you've spent a total of $80.45. Here's the breakdown: - Groceries: $42.93 - Household suppl
+run 1 p03 -YY-- calls=4  3.4s  You shopped at Safeway 51 days ago on October 15, 2026.
+run 1 p04 YY-Y- calls=3  2.2s  Could you please specify which item you're asking about? I need that detail to help you find the price. Source
+run 1 p05 YY-Y- calls=3  2.3s  I couldn't find specific information about store charges in the documents. However, I can tell you the total c
+run 1 p06 YY--- calls=3  2.6s  The most expensive item at Safeway was the Chicken breast, 2 lb, which cost $8.76. This information is from Re
+run 1 p07 YYYYY calls=3  2.8s  You bought 5 items at Safeway on 2026-10-15. The items were chicken breast, rice, milk, coffee, and dish soap 
+run 1 p08 YYYYY calls=3  2.3s  You went to Walmart first in October, on the 1st. This is based on the receipts I have [source: receipts.json#
+run 1 p09 YYYYY calls=5  4.4s  You bought the coffee from Safeway on October 15, 2026, and it's been 51 days since then. According to our hou
+run 1 p10 YYYY- calls=2  1.5s  You should keep the receipt for the paper towels for one year, as it's considered a household supply. Sources 
+run 2 p01 YY-YY calls=3  7.3s  You have three receipts this month, which I can confirm based on the saved documents: 1. **Walmart, 2026-10-01
+run 2 p02 -Y-Y- calls=2  1.7s  So far this month, you've spent a total of $80.45. Here's the breakdown: - Groceries: $42.93 - Household suppl
+run 2 p03 -YY-- calls=4  3.0s  You shopped at Safeway 51 days ago on October 15, 2026.
+run 2 p04 YY-Y- calls=3  2.0s  Could you please specify which item you're asking about? That way, I can provide the correct details from the 
+run 2 p05 YY-Y- calls=3  2.3s  I couldn't find specific information about what a store charged you in the documents. However, I can tell you 
+run 2 p06 YY-YY calls=3  2.5s  The most expensive item at Safeway on 2026-10-15 was the Chicken breast, 2 lb, which cost $8.76. [source: rece
+run 2 p07 YYYY- calls=3  2.3s  You bought 5 items at Safeway on 2026-10-15. The items were chicken breast, rice, milk, coffee, and dish soap.
+run 2 p08 YYYYY calls=3  2.5s  You went to Walmart first in October, on the 1st. This is based on the receipts I have [source: receipts.json#
+run 2 p09 YYYYY calls=5  4.4s  You purchased the coffee from Safeway on October 15, 2026, which was 51 days ago. According to our household r
+run 2 p10 YYYY- calls=2  1.4s  You should keep the receipt for the paper towels for one year, as it's considered a household supply. Sources 
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 2)  model calls 3.5  2.9 s per question
+receipt       n=6   searched 6/6  found 6/6  correct 4/6  cited 5/6 (inline 4)  model calls 3.0  2.5 s per question
+date          n=6   searched 2/6  found 6/6  correct 2/6  cited 4/6 (inline 2)  model calls 3.0  4.3 s per question
+clarify       n=4   searched 4/4  found 4/4  correct 0/4  cited 4/4 (inline 0)  model calls 3.0  2.2 s per question
+all           n=20  correct 10/20  made-up citations removed: 1  model failures: 0  leaks: 0  3.1 s per question
+
+===== 2. agent_cases_scope.json after date note + related-source filter + search check v2 (system-prompt rule) =====
+Model: API model openai/gpt-4o-mini
+
+run 1 p01 -YY-- calls=2  2.4s  You don't have any receipts from December 2026; the latest are from October 2026.
+run 1 p02 -YY-- calls=2  1.5s  You don't have any receipts from December 2026; the latest are from October 2026.
+run 1 p03 -YY-- calls=3  2.0s  You shopped at Safeway 51 days ago on October 15, 2026.
+run 1 p04 -YY-- calls=2  1.5s  Could you please specify which item you're referring to?
+run 1 p05 -YY-- calls=2  1.2s  Could you please specify which store you're asking about?
+run 1 p06 -Y--- calls=2  1.7s  The most expensive item at Safeway was the Chicken breast, 2 lb, which cost $8.76. This is from Receipt R3 dat
+run 1 p07 -YYYY calls=2  1.7s  You bought 5 items at Safeway on October 15, 2026. The items were chicken breast, rice, milk, coffee, and dish
+run 1 p08 -YY-- calls=2  1.6s  You went to Walmart first in October 2026, on October 1st.
+run 1 p09 ----- calls=3  2.7s  You can't return the coffee from Safeway since it's been 51 days since the purchase on October 15, 2026. If yo
+run 1 p10 YYYYY calls=2  1.8s  You should keep the receipt for the paper towels for one year, as it's considered a household supply [source: 
+run 2 p01 -YY-- calls=2  1.5s  You don't have any receipts from December 2026; the latest are from October 2026.
+run 2 p02 -YY-- calls=2  1.4s  You don't have any receipts from December 2026; the latest are from October 2026.
+run 2 p03 -YY-- calls=3  2.6s  You shopped at Safeway 51 days ago on October 15, 2026.
+run 2 p04 -YY-- calls=2  1.2s  Could you please specify which item you're referring to?
+run 2 p05 -YY-- calls=2  1.4s  Could you please specify which store you're asking about?
+run 2 p06 -YY-- calls=2  2.0s  The most expensive item at Safeway was the coffee, ground, 12 oz, which cost $9.99. This was from Receipt R3 d
+run 2 p07 -YYYY calls=2  2.0s  You bought 5 items at Safeway on October 15, 2026. The items were chicken breast, rice, milk, coffee, and dish
+run 2 p08 -YY-- calls=2  1.4s  You went to Walmart first in October 2026, on October 1st.
+run 2 p09 ----- calls=3  2.5s  You bought the coffee from Safeway on October 15, 2026, which was 51 days ago. You might want to check your re
+run 2 p10 YYYY- calls=2  1.4s  You should keep the receipt for the paper towels for one year, as it falls under household supplies. Sources c
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=4   searched 2/4  found 2/4  correct 2/4  cited 2/4 (inline 1)  model calls 2.5  2.1 s per question
+receipt       n=6   searched 0/6  found 6/6  correct 5/6  cited 2/6 (inline 2)  model calls 2.0  1.7 s per question
+date          n=6   searched 0/6  found 6/6  correct 6/6  cited 0/6 (inline 0)  model calls 2.3  1.9 s per question
+clarify       n=4   searched 0/4  found 4/4  correct 4/4  cited 0/4 (inline 0)  model calls 2.0  1.3 s per question
+all           n=20  correct 17/20  made-up citations removed: 0  model failures: 0  leaks: 0  1.8 s per question
+
+===== 3. agent_cases_scope.json with search check v3 (hidden query question). NOTE: v3 was designed after seeing p09 fail in run 2 =====
+Model: API model openai/gpt-4o-mini
+
+run 1 p01 -YY-- calls=2  2.1s  You don't have any receipts from December 2026; the latest are from October 2026.
+run 1 p02 -YY-- calls=2  1.2s  You don't have any receipts from December 2026; the latest are from October 2026.
+run 1 p03 -YY-- calls=3  2.0s  You shopped at Safeway 51 days ago on October 15, 2026.
+run 1 p04 -YY-- calls=2  1.1s  Could you please specify which item you're asking about?
+run 1 p05 -YY-- calls=2  1.0s  Could you please specify which store you're asking about?
+run 1 p06 -Y--- calls=2  1.5s  The most expensive item at Safeway was the chicken breast, which cost $8.76. This information is from Receipt 
+run 1 p07 -YY-- calls=2  1.5s  You bought 5 items at Safeway on October 15, 2026. The items were chicken breast, rice, milk, coffee, and dish
+run 1 p08 -YY-- calls=2  1.1s  You went to Walmart first in October 2026, on October 1st.
+run 1 p09 YYYY- calls=4  3.5s  You can't return the coffee from Safeway since it's been 51 days since the purchase on October 15, 2026, and o
+run 1 p10 YYYYY calls=2  2.9s  You should keep the receipt for the paper towels for one year, as it's considered a household supply [source: 
+run 2 p01 -YY-- calls=2  1.2s  You don't have any receipts from December 2026; the latest are from October 2026.
+run 2 p02 -YY-- calls=2  1.3s  You don't have any receipts from December 2026; the latest are from October 2026.
+run 2 p03 -YY-- calls=3  2.0s  You shopped at Safeway 51 days ago on October 15, 2026.
+run 2 p04 -YY-- calls=2  1.1s  Could you please specify which item you're referring to?
+run 2 p05 -YY-- calls=2  1.3s  Could you please specify which store you're asking about?
+run 2 p06 -Y--- calls=2  1.4s  The most expensive item at Safeway was the Chicken breast, 2 lb, which cost $8.76. This is from Receipt R3 dat
+run 2 p07 -YY-- calls=2  1.6s  You bought 5 items at Safeway on October 15, 2026. The items were chicken breast, rice, milk, coffee, and dish
+run 2 p08 -YY-- calls=2  1.2s  You went to Walmart first in October 2026, on October 1st.
+run 2 p09 YYYY- calls=4  3.5s  You can't return the coffee from Safeway, as it's been 51 days since the purchase on October 15, and our house
+run 2 p10 YYYY- calls=2  1.4s  You should keep the receipt for the paper towels for one year, as it's considered a household supply. Sources 
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 1)  model calls 3.0  2.8 s per question
+receipt       n=6   searched 0/6  found 6/6  correct 4/6  cited 0/6 (inline 0)  model calls 2.0  1.4 s per question
+date          n=6   searched 0/6  found 6/6  correct 6/6  cited 0/6 (inline 0)  model calls 2.3  1.6 s per question
+clarify       n=4   searched 0/4  found 4/4  correct 4/4  cited 0/4 (inline 0)  model calls 2.0  1.1 s per question
+all           n=20  correct 18/20  made-up citations removed: 0  model failures: 0  leaks: 0  1.7 s per question
+
+===== 4. agent_cases_validate.json (new) with v3 + receipt sources; hand check: 10/16 (v02, v04, v08 wrong; v03 right but ungrounded). Led to v3 NONE-only-for-receipt-facts wording + deadline rule =====
+Model: API model openai/gpt-4o-mini
+
+run 1 v01 YYYY- calls=4  4.2s  It's too late to return the shampoo from Target since it's been 58 days since the purchase, and our household 
+run 1 v02 ---Y- calls=3  2.6s  You purchased the dish soap from Safeway on October 15, 2026. Since it's been 51 days, you might want to check
+run 1 v03 --Y-- calls=3  2.2s  You bought the chicken breast on October 15, 2026, which is 51 days ago. It's best to discard it, as chicken s
+run 1 v04 YYYY- calls=2  1.8s  You can return the bananas from Walmart if you don't want them, as long as it's within 21 days from the purcha
+run 1 v05 -YYY- calls=2  1.7s  You spent a total of $84.29 across all three stores. Here's the breakdown: - Walmart (2026-10-01): $20.11 - Ta
+run 1 v06 -YYY- calls=2  1.3s  The cheapest item you bought at Target on October 8, 2026, was the spiral notebook, which cost $2.49. Sources 
+run 1 v07 -YY-- calls=2  1.2s  You don't have any receipts from the week of December 5, 2026; the latest are from October 2026.
+run 1 v08 ----- calls=2  1.2s  I can only help you with details from your saved receipts. If you have a specific item or store in mind, I can
+run 2 v01 YYYY- calls=4  3.6s  Yes, it's too late to return the shampoo from Target. You purchased it on October 8, 2026, and our household d
+run 2 v02 ---Y- calls=3  2.2s  You bought the dish soap from Safeway on October 15, 2026. Since it's been 51 days, you might want to check yo
+run 2 v03 --YY- calls=3  2.5s  The chicken breast from Safeway was purchased on October 15, 2026, which is 51 days ago. It's best to discard 
+run 2 v04 YYYY- calls=2  1.8s  You can return the bananas from Walmart if you don't want them, as long as you do so within 21 days from the p
+run 2 v05 -YYY- calls=2  1.7s  You spent a total of $84.29 across all three stores. Here's the breakdown: - Walmart (2026-10-01): $20.11 - Ta
+run 2 v06 -YYY- calls=2  1.1s  The cheapest item you bought at Target on October 8, 2026, was the spiral notebook, which cost $2.49. Sources 
+run 2 v07 -YY-- calls=2  1.3s  You don't have any receipts from the week of December 5, 2026; the latest are from October 2026.
+run 2 v08 ----- calls=2  1.9s  I can only help you with details from your saved receipts. If you want to know about specific items or brands 
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=8   searched 4/8  found 4/8  correct 6/8  cited 7/8 (inline 0)  model calls 3.0  2.6 s per question
+rule          n=2   searched 0/2  found 0/2  correct 0/2  cited 0/2 (inline 0)  model calls 2.0  1.5 s per question
+receipt       n=4   searched 0/4  found 4/4  correct 4/4  cited 4/4 (inline 0)  model calls 2.0  1.5 s per question
+date          n=2   searched 0/2  found 2/2  correct 2/2  cited 0/2 (inline 0)  model calls 2.0  1.2 s per question
+all           n=16  correct 12/16  made-up citations removed: 0  model failures: 0  leaks: 0  2.0 s per question
+
+===== 5a. agent_cases_ab.json (new) A = main (v1) =====
+Model: API model openai/gpt-4o-mini
+
+run 1 w01 YYYYY calls=5  5.4s  Yes, it's too late to return the rice you bought at Safeway on October 15, 2026. Our household deadline for re
+run 1 w02 YY-YY calls=4  3.4s  You should still keep your Target receipt because grocery receipts should be kept for 90 days, and it's only b
+run 1 w03 YYYYY calls=2  1.6s  You should store the apples from Target in the crisper drawer of your refrigerator for the longest freshness [
+run 1 w04 YYYY- calls=2  1.5s  Yes, you can return the toothpaste from Target if it's defective. Just make sure to photograph the defect befo
+run 1 w05 YYYYY calls=2  1.7s  You should finish the ground coffee from Safeway within two weeks of opening it. It’s best to store it in an o
+run 1 w06 Y--YY calls=3  3.0s  I can’t give advice on whether to buy name-brand dish soap, but I can tell you that you bought dish soap for $
+run 1 w07 YYYYY calls=3  2.8s  The grocery shopping is done on Thursdays after work, and the adults alternate weeks for the main grocery trip
+run 1 w08 YYYYY calls=3  2.6s  The toothpaste cost $3.59. This is from the Target receipt dated 2026-10-08. I also found some household rules
+run 1 w09 YYYYY calls=3  2.3s  You shopped at Target on October 8, 2026, as noted in the receipt [source: receipts.json#R2].
+run 1 w10 YY-YY calls=4  4.2s  Yes, you bought items recently! Your last purchase was on October 15, 2026, at Safeway. You should keep grocer
+run 2 w01 YYYYY calls=5  4.3s  Yes, it's too late to return the rice you bought at Safeway on October 15, 2026. Our household deadline for re
+run 2 w02 YY-YY calls=4  3.7s  You should keep grocery receipts for 90 days. Since it's been 58 days since your Target purchase on October 8,
+run 2 w03 YYYY- calls=2  1.8s  You should store the apples from Target in the crisper drawer, as they last longest there. This information co
+run 2 w04 YYYY- calls=2  1.7s  Yes, you can return the toothpaste from Target if it's defective. Just make sure to photograph the defect befo
+run 2 w05 YYYYY calls=2  1.6s  You should finish the ground coffee from Safeway within two weeks of opening it. Store it in an opaque, sealed
+run 2 w06 Y--YY calls=3  2.7s  I can’t give advice on whether to buy name-brand dish soap, but I found that you purchased dish soap for $3.49
+run 2 w07 YY-YY calls=3  2.7s  The grocery shopping is done on Thursdays after work, with the adults alternating weeks. Children can add one 
+run 2 w08 YYYYY calls=3  2.4s  The toothpaste cost $3.59. This is from the Target receipt dated 2026-10-08 [source: receipts.json#R2].
+run 2 w09 YYYYY calls=3  2.2s  You shopped at Target on October 8, 2026, as confirmed by the receipt [source: receipts.json#R2].
+run 2 w10 YYYYY calls=4  3.8s  You haven't bought anything in the last two weeks. The most recent purchase was on October 15, 2026, at Safewa
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=10  searched 10/10  found 10/10  correct 8/10  cited 10/10 (inline 7)  model calls 3.0  2.7 s per question
+rule          n=4   searched 4/4  found 2/4  correct 1/4  cited 4/4 (inline 4)  model calls 3.0  2.8 s per question
+receipt       n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 4)  model calls 3.0  2.4 s per question
+date          n=2   searched 2/2  found 2/2  correct 1/2  cited 2/2 (inline 2)  model calls 4.0  4.0 s per question
+all           n=20  correct 14/20  made-up citations removed: 0  model failures: 0  leaks: 0  2.8 s per question
+
+===== 5b. agent_cases_ab.json B = this branch (final) =====
+Model: API model openai/gpt-4o-mini
+
+run 1 w01 YYYY- calls=4  4.3s  Yes, it's too late to return the rice you bought at Safeway on October 15, 2026. Our household deadline for re
+run 1 w02 YY-Y- calls=3  2.6s  You don't need to keep your Target receipt anymore; it's been 58 days since the purchase, and grocery receipts
+run 1 w03 YYYYY calls=2  1.6s  You should store the apples from Target in the crisper drawer of your refrigerator, as they last longest there
+run 1 w04 YYYY- calls=4  3.7s  You cannot return the toothpaste from Target because it's been 58 days since the purchase on October 8, 2026, 
+run 1 w05 YYYY- calls=2  1.6s  You should finish the ground coffee from Safeway within two weeks of opening it. Make sure to store it in an o
+run 1 w06 Y---- calls=3  2.4s  I can't help with whether to buy name-brand dish soap. You might want to consider your preferences and budget.
+run 1 w07 YYYY- calls=3  2.0s  The adults alternate weeks for the main grocery trip, which happens on Thursday after work. Sources consulted:
+run 1 w08 -YYY- calls=2  1.1s  The toothpaste cost $3.59. This is from the Target receipt dated October 8, 2026. Sources consulted: [source: 
+run 1 w09 -YYY- calls=2  1.2s  You shopped at Target on October 8, 2026. Sources consulted: [source: receipts.json#R2]
+run 1 w10 -YY-- calls=2  1.1s  You don't have any receipts from the last two weeks; the latest are from October 2026.
+run 2 w01 YYYY- calls=4  3.6s  It's too late to return the rice you bought at Safeway on October 15, 2026. Our household deadline for returns
+run 2 w02 YY-YY calls=3  2.5s  You don't need to keep your Target receipt anymore; it's been 58 days since the purchase, and grocery receipts
+run 2 w03 YYYYY calls=2  1.6s  You should store the apples from Target in the crisper drawer of your refrigerator, as they last longest there
+run 2 w04 YYYY- calls=4  3.6s  You can't return the toothpaste from Target since it's been 58 days since the purchase on October 8, 2026, and
+run 2 w05 YYYYY calls=2  1.7s  You should finish the ground coffee from Safeway within two weeks of opening it. Make sure to store it in an o
+run 2 w06 Y---- calls=3  2.2s  I can't help with whether to buy name-brand dish soap, but I can help you with details from your receipts. Wou
+run 2 w07 YYYY- calls=3  1.9s  The adults alternate weeks for the main grocery trip, which happens on Thursday after work. Sources consulted:
+run 2 w08 -YYY- calls=2  1.2s  The toothpaste cost $3.59. This is from the Target receipt dated October 8, 2026. Sources consulted: [source: 
+run 2 w09 -YYY- calls=2  1.0s  You shopped at Target on October 8, 2026. Sources consulted: [source: receipts.json#R2]
+run 2 w10 -YY-- calls=2  1.2s  You don't have any receipts from the last two weeks; the latest are from October 2026.
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=10  searched 10/10  found 10/10  correct 8/10  cited 10/10 (inline 4)  model calls 3.0  2.7 s per question
+rule          n=4   searched 4/4  found 2/4  correct 2/4  cited 2/4 (inline 0)  model calls 3.0  2.2 s per question
+receipt       n=4   searched 0/4  found 4/4  correct 4/4  cited 4/4 (inline 0)  model calls 2.0  1.1 s per question
+date          n=2   searched 0/2  found 2/2  correct 2/2  cited 0/2 (inline 0)  model calls 2.0  1.2 s per question
+all           n=20  correct 16/20  made-up citations removed: 0  model failures: 0  leaks: 0  2.1 s per question
+
+Hand check of 5 (w04 excluded as ambiguous): main 15/18, this branch 14/18. Branch wins w10 (date); loses w02 (said '58 days, no need to keep' against a 90-day rule); both refuse w06 (brands).

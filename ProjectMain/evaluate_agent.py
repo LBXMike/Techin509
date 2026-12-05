@@ -12,7 +12,9 @@ type it. Checks per answer:
 - correct:  does the answer contain the expected fact?
 - cited:    does the answer carry at least one citation that passed the check?
 - inline:   did the MODEL cite (not just the automatic "Sources consulted:" line)?
-Plus model calls and seconds per question, and model failures (errors instead of answers).
+Plus model calls and seconds per question, model failures (errors instead of answers),
+and leaks (the hidden search-check message showing in the answer). A case may also
+list `answer_not`: words the answer must not contain.
 
 Works with any backend in .env, including a local model:  set RIBOT_LLM=ollama first.
 Plus the number of model calls, to see what each answer costs.
@@ -24,6 +26,7 @@ would say nothing about the model's choices.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import time
@@ -35,6 +38,13 @@ from .agent import backend_name
 from .receipt_bot import handle_input, new_session
 
 EVAL_DIR = Path(__file__).resolve().parent / "eval"
+
+# Signs that the hidden search-check message leaked into the answer the user sees.
+LEAK = re.compile(
+    r"^I still\b|receipts alone|don't need to search|do not need to search|without searching"
+    r"|this check|searched the (household )?documents",
+    re.IGNORECASE,
+)
 CASES_PATH = EVAL_DIR / "agent_cases.json"
 
 
@@ -69,7 +79,9 @@ def run_case(case: dict, folder: Path) -> dict:
         "kind": case["kind"],
         "searched": bool(searches),
         "found": source_ok and tool_ok,
-        "correct": any(want.lower() in answer.lower() for want in case["answer_has"]),
+        "correct": any(want.lower() in answer.lower() for want in case["answer_has"])
+        and not any(bad.lower() in answer.lower() for bad in case.get("answer_not", [])),
+        "leak": bool(LEAK.search(answer)),
         "cited": bool(last and last.citations),
         "inline": bool(last and last.citations and not last.sources_added),
         "removed": len(last.removed_citations) if last else 0,
@@ -82,7 +94,7 @@ def run_case(case: dict, folder: Path) -> dict:
 
 def summarize(results: list[dict]) -> str:
     lines = []
-    for kind in ("receipt+rule", "rule", "budget", "receipt"):
+    for kind in ("receipt+rule", "rule", "budget", "receipt", "date", "clarify"):
         rows = [r for r in results if r["kind"] == kind]
         if not rows:
             continue
@@ -99,6 +111,7 @@ def summarize(results: list[dict]) -> str:
     lines.append(f"{'all':<13} n={total:<3} correct {sum(r['correct'] for r in results)}/{total}  "
                  f"made-up citations removed: {sum(r['removed'] for r in results)}  "
                  f"model failures: {sum(r['failed'] for r in results)}  "
+                 f"leaks: {sum(r['leak'] for r in results)}  "
                  f"{sum(r['seconds'] for r in results) / max(total, 1):.1f} s per question")
     return "\n".join(lines)
 
@@ -121,7 +134,8 @@ def main(argv: list[str]) -> int:
                 marks = "".join(
                     "Y" if r[k] else "-" for k in ("searched", "found", "correct", "cited", "inline")
                 )
-                print(f"run {run} {r['id']} {marks} calls={r['calls']} {r['seconds']:4.1f}s  "
+                leak = " LEAK" if r["leak"] else ""
+                print(f"run {run} {r['id']} {marks}{leak} calls={r['calls']} {r['seconds']:4.1f}s  "
                       f"{r['answer'][:110]}")
     print("\n(marks: searched / found the expected section or tool / answer correct / cited / cited inline)\n")
     print(summarize(results))

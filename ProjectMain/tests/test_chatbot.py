@@ -62,8 +62,7 @@ def test_made_up_citation_is_removed(bot):
 
 
 def test_receipt_citations_are_always_allowed(bot):
-    bot.chat_fn = Scripted(text("Milk was $3.49 [source: receipts.json#R1]."),
-                           text("Milk was $3.49 [source: receipts.json#R1]."))
+    bot.chat_fn = Scripted(text("Milk was $3.49 [source: receipts.json#R1]."), text("NONE"))
     answer = bot.ask("How much was the milk at Walmart?")
     assert [c.source_id for c in answer.citations] == ["receipts.json#R1"]
     assert answer.citations[0].title == "Receipt R1: Walmart, 2026-10-01"
@@ -82,10 +81,78 @@ def test_sources_line_lists_only_the_best_match_of_each_search(bot):
     # Live run: listing every hit showed "bags" and "raw poultry" for a receipt-keeping answer.
     bot.chat_fn = Scripted(tool_use("search_documents", {"query": "keep grocery receipts"}, "t1"),
                            tool_use("search_documents", {"query": "return deadline"}, "t2"),
-                           text("Keep it."))
+                           text("Keep grocery receipts for 90 days; the return deadline is 21 days."))
     answer = bot.ask("Should I keep my receipt?")
     assert [c.source_id for c in answer.citations] == [
         "receipt_filing.md#how-long-to-keep-them", "returns_refunds.md#deadline-we-set-ourselves"]
+
+
+def test_uncited_receipt_answer_gets_that_receipt_as_source(bot):
+    # Scope fix: when the search check keeps an uncited receipt answer, name the receipt.
+    bot.chat_fn = Scripted(text("The dish soap at Safeway was $3.49 on 2026-10-15."), text("NONE"))
+    answer = bot.ask("How much was the dish soap at Safeway?")
+    assert answer.text.endswith("Sources consulted: [source: receipts.json#R3]")
+    assert [c.title for c in answer.citations] == ["Receipt R3: Safeway, 2026-10-15"]
+
+
+def test_answer_saying_no_receipts_gets_no_receipt_source(bot):
+    bot.chat_fn = Scripted(text("You don't have any receipts from December 2026."), text("NONE"))
+    assert bot.ask("What did I buy this month?").citations == ()
+
+
+def test_clarifying_question_gets_no_sources_line(bot):
+    # Scope check: "How much was this item?" got an unrelated budget_categories source.
+    bot.chat_fn = Scripted(tool_use("search_documents", {"query": "split tax mixed receipt"}),
+                           text("Which item do you mean? Tell me the store or the name."))
+    answer = bot.ask("How much was this item?")
+    assert answer.text == "Which item do you mean? Tell me the store or the name."
+    assert not answer.sources_added and answer.citations == ()
+
+
+def test_sources_line_skips_a_search_the_answer_did_not_use(bot):
+    bot.chat_fn = Scripted(tool_use("search_documents", {"query": "reusable bags car"}, "t1"),
+                           tool_use("search_documents", {"query": "keep grocery receipts"}, "t2"),
+                           text("Keep grocery receipts for 90 days."))
+    answer = bot.ask("How long do I keep grocery receipts?")
+    assert [c.source_id for c in answer.citations] == ["receipt_filing.md#how-long-to-keep-them"]
+
+
+# --- Today's date is in every prompt --------------------------------------------------------
+
+def test_prompt_tells_the_model_today_and_the_receipt_months(tmp_path):
+    from datetime import date
+    model = Scripted(text("No receipts from December 2026."), text("NONE"))
+    bot = ReceiptChatBot(chat_fn=model, today=lambda: date(2026, 12, 5),
+                         conversations_dir=tmp_path, log_dir=tmp_path / "logs")
+    bot.ask("What did I buy this month?")
+    system = model.calls[0][0]["content"]
+    assert "Today is Saturday, December 5, 2026 (2026-12-05)" in system
+    assert "The receipts cover: October 2026." in system
+    assert "Never describe another month's purchases as this month's." in system
+    # The date is added per question, never saved into the conversation history.
+    assert "Today is" not in bot.history[0]["content"]
+
+
+# --- Receipts can live outside the repo (RECEIPTS_PATH) --------------------------------------
+
+def test_receipts_path_from_env(monkeypatch, tmp_path):
+    import json
+
+    from ProjectMain.receipts import load_receipts
+    mine = tmp_path / "my_receipts.json"
+    receipt = dict(load_receipts()[0], id="M1", store="Corner Shop")
+    mine.write_text(json.dumps({"receipts": [receipt]}), encoding="utf-8")
+    monkeypatch.setenv("RECEIPTS_PATH", str(mine))
+    bot = ReceiptChatBot(conversations_dir=tmp_path, log_dir=tmp_path / "logs")
+    assert [r["store"] for r in bot.receipts] == ["Corner Shop"]
+    assert "Corner Shop" in bot.system_prompt
+
+
+def test_missing_receipts_path_is_a_clear_error(monkeypatch, tmp_path):
+    from ProjectMain.receipts import ReceiptDataError
+    monkeypatch.setenv("RECEIPTS_PATH", str(tmp_path / "nope.json"))
+    with pytest.raises(ReceiptDataError, match="Receipts file not found"):
+        ReceiptChatBot(conversations_dir=tmp_path, log_dir=tmp_path / "logs")
 
 
 def test_inline_citation_is_not_marked_as_added(bot):

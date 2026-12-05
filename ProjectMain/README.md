@@ -27,7 +27,7 @@ bot > Tools used for the last answer:
 
 ```text
 .venv\Scripts\python -m ProjectMain.receipt_bot        # chat (offline if .env has no key)
-.venv\Scripts\python -m pytest ProjectMain/tests       # 217 tests, always offline, no key needed
+.venv\Scripts\python -m pytest ProjectMain/tests       # 227 tests, always offline, no key needed
 .venv\Scripts\python -m ProjectMain.evaluate_agent     # agent check with the real model (needs a key)
 ```
 
@@ -64,7 +64,7 @@ The model is `gpt-4o-mini` through OpenRouter when `.env` has a key, and the cou
 | Typed schemas for tool inputs and outputs | [`tools.py`](tools.py) | A Pydantic input model and output model per tool. The JSON schema the model sees is generated from the input model. Wrong, missing or extra arguments, crashes, and wrong output types all become a typed `ToolResult` error |
 | Tool registry: the retriever plus one more offline tool | `ToolRegistry` and `make_registry()` in [`tools.py`](tools.py) | `search_documents` (the retriever), `budget_check` (offline: spending by category vs the guide's limits), plus `days_since` and `list_documents`. The registry refuses tools that aren't read-only, and duplicate names |
 | Safe tool use | [`tools.py`](tools.py), [`agent.py`](agent.py) | Read-only tools only, so a poisoned document can't make the bot *do* anything. Inputs validated, results capped at 2,000 characters, at most 4 tool calls per question, and tool results labeled as data, not instructions |
-| Meaningful tests | [`tests/`](tests/): 217 tests | See the next section |
+| Meaningful tests | [`tests/`](tests/): 227 tests | See the next section |
 | Clean repo, no secrets | [`tests/test_repo_hygiene.py`](tests/test_repo_hygiene.py) | Every commit was checked: no keys in history. `.env`, `logs/` and `conversations/` are git-ignored, and a test fails if a key or `.env` is ever committed |
 
 ## Tests, by what they show
@@ -146,6 +146,40 @@ was removed again. `qwen2.5:3b` stays as the small offline option.
 - **What held up with the weaker model:** no crashes, no failed calls, and no made-up source got through.
   The safety parts (typed tool inputs, read-only tools, the citation check) don't depend on the model being
   good. Answer quality does.
+
+## Scope check (after the final submission)
+
+The program was checked against the Week 1 brief, [docs/SCOPING.md](../docs/SCOPING.md) (updated with the
+result). It meets the brief's success measure (15 of 15 item prices, threshold 10) and declines both
+unsupported questions. The check found four things, now changed:
+
+| Problem | Change |
+|---|---|
+| "What did I buy this month?" (December) was answered with October's receipts, and "so far this month" with October's $80.45 | Today's date and the months the receipts cover are added to every prompt (`_date_note()` in [`chatbot.py`](chatbot.py)), never saved to history |
+| A clarifying reply ("Which item do you mean?") got an unrelated "Sources consulted" line | A fallback source must share at least 2 content words with the answer (`related()`) |
+| Answers sometimes leaked the search check ("I still...", "The receipts alone fully answer it") | Search check v3 ([`agent.py`](agent.py)): the draft is dropped, a hidden question asks what to search the guides for (NONE only for questions purely about receipt facts), and the code runs that search. Nothing is sent back to the model, so nothing can leak |
+| The brief says real receipts stay on the user's computer, but only the repo's sample file could be used | `RECEIPTS_PATH` in `.env` ([`receipts.py`](receipts.py)); `data/my_receipts/` is git-ignored |
+
+Uncited receipt answers now also get the receipt they talk about as their source.
+
+**Measured** (full output: [`agent_results_scope.txt`](eval/agent_results_scope.txt)). On
+[`agent_cases_scope.json`](eval/agent_cases_scope.json), written before the fixes: **10/20 before, 18/20 after**
+(date questions 2/6 to 6/6, clarifying questions 0/4 to 4/4, no leaks). That set guided the fixes, so the
+deciding test was an A/B on 10 more new questions ([`agent_cases_ab.json`](eval/agent_cases_ab.json)): `main`
+before these changes vs this version, 2 runs each, every answer checked by hand.
+
+| | Hand-checked correct | Seconds per question | Model calls | Leaks |
+|---|---|---|---|---|
+| Before (search check v1) | **15/18** | 2.8 | 3.1 | 0 |
+| After (v3 + date + sources) | **14/18** | **2.1** | **2.6** | 0 |
+
+One question was left out as ambiguous (defective toothpaste after 58 days). **Honest reading:** the date fix
+is a clear win, but search check v3 is **not more accurate** than v1 on new questions. It is faster, cheaper,
+and leak-proof by design (v1 leaked in 5 of 24 answers during the scope check, but 0 of 20 in the A/B),
+so it was kept. Two problems remain that no change here fixed: the model sometimes compares numbers wrongly
+("58 days, so you don't need to keep it" against a 90-day rule; asked for the most expensive item at
+Safeway, it named chicken at $8.76 over coffee at $9.99 in 5 of 6 runs), and keyword search does not connect "name-brand" with the "Choosing brands"
+section.
 
 ## Design choices and limitations (final submission)
 

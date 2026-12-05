@@ -22,10 +22,12 @@ class Scripted:
 
     def __init__(self, *replies):
         self.replies = list(replies)
-        self.calls = []
+        self.calls = []  # the messages of each call
+        self.tools = []  # the tool declarations of each call ([] = the search check's question)
 
     def __call__(self, messages, declarations):
         self.calls.append([dict(m) for m in messages])
+        self.tools.append(list(declarations))
         return self.replies.pop(0)
 
 

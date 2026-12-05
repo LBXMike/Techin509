@@ -1,0 +1,21 @@
+{
+  "_note": "Validation set for search check v3, written 2026-12-05 AFTER v3 was built (on the scope set's failure) and BEFORE running it. None of these questions appear in earlier sets. Weighted toward receipt+rule questions, the case the search check exists for. Today is 2026-12-05.",
+  "cases": [
+    {"id": "v01", "kind": "receipt+rule", "question": "Is it too late to take back the shampoo I got at Target?",
+     "source": "returns_refunds.md#deadline-we-set-ourselves", "answer_has": ["21"]},
+    {"id": "v02", "kind": "receipt+rule", "question": "Should I still have the receipt for the dish soap from Safeway?",
+     "source": "receipt_filing.md#how-long-to-keep-them", "answer_has": ["one year", "1 year"]},
+    {"id": "v03", "kind": "receipt+rule", "question": "The Safeway chicken has been in my fridge for three days. Is that OK?",
+     "source": "food_storage.md#raw-poultry", "answer_has": ["two days", "2 days"]},
+    {"id": "v04", "kind": "receipt+rule", "question": "Can I take the bananas from Walmart back if I don't want them?",
+     "source": "returns_refunds.md#deadline-we-set-ourselves", "answer_has": ["21"]},
+    {"id": "v05", "kind": "receipt", "question": "How much did I spend in total at all three stores?",
+     "source": null, "answer_has": ["84.29"]},
+    {"id": "v06", "kind": "receipt", "question": "What was the cheapest thing I bought at Target?",
+     "source": null, "answer_has": ["notebook"]},
+    {"id": "v07", "kind": "date", "question": "Did I go shopping this week?",
+     "source": null, "answer_has": ["no receipts", "don't have any", "do not have any", "not have any", "no purchases", "no shopping"]},
+    {"id": "v08", "kind": "rule", "question": "Which brand should I usually buy?",
+     "source": "shopping_routine.md#choosing-brands", "answer_has": ["store brand"]}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "_note": "A/B set: main (search check v1) vs feature/scope-fixes (v3 + date note + receipt sources). Written 2026-12-05 BEFORE either version ran on it; none of these questions appear in earlier sets. Every answer is also checked by hand. Today is 2026-12-05.",
+  "cases": [
+    {"id": "w01", "kind": "receipt+rule", "question": "Is it too late to return the rice I bought at Safeway?",
+     "source": "returns_refunds.md#deadline-we-set-ourselves", "answer_has": ["21"]},
+    {"id": "w02", "kind": "receipt+rule", "question": "Do I still need to keep my Target receipt?",
+     "source": "receipt_filing.md#how-long-to-keep-them", "answer_has": ["one year", "1 year"]},
+    {"id": "w03", "kind": "receipt+rule", "question": "Where should I store the apples from Target?",
+     "source": "food_storage.md#fruit", "answer_has": ["crisper"]},
+    {"id": "w04", "kind": "receipt+rule", "question": "The toothpaste from Target is defective. Can I return it?",
+     "source": "returns_refunds.md#opened-or-used-products", "answer_has": ["photo"]},
+    {"id": "w05", "kind": "receipt+rule", "question": "How long can I keep the coffee from Safeway after I open it?",
+     "source": "food_storage.md#dry-goods", "answer_has": ["two weeks", "2 weeks"]},
+    {"id": "w06", "kind": "rule", "question": "Should I buy name-brand dish soap?",
+     "source": "shopping_routine.md#choosing-brands", "answer_has": ["store brand"]},
+    {"id": "w07", "kind": "rule", "question": "Who does the grocery shopping?",
+     "source": "shopping_routine.md#who-shops-and-when", "answer_has": ["alternate"]},
+    {"id": "w08", "kind": "receipt", "question": "How much was the toothpaste?",
+     "source": null, "answer_has": ["3.59"]},
+    {"id": "w09", "kind": "receipt", "question": "On what date did I shop at Target?",
+     "source": null, "answer_has": ["2026-10-08", "october 8"]},
+    {"id": "w10", "kind": "date", "question": "Have I bought anything in the last two weeks?",
+     "source": null, "answer_has": ["no receipts", "don't have any", "do not have any", "not have any", "no purchases", "haven't bought"]}
+  ]
+}

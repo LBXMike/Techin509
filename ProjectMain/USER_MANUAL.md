@@ -38,7 +38,21 @@ For an **OpenAI** key (starts with `sk-` but not `sk-or-`), only `OPENAI_API_KEY
 **No key?** Leave `OPENAI_API_KEY=` empty. The bot then runs offline with a stand-in model: commands and
 search work, but answers are just quotes from the top search result.
 
-### 1.3 Optional: run a local model with Ollama
+### 1.3 Optional: use your own receipts
+
+The bot reads the 3 sample receipts in `data/receipts/receipts.json`. To use your own, keep them **outside
+the repository** (or in `data/my_receipts/`, which Git ignores) and add one line to `.env`:
+
+```text
+RECEIPTS_PATH=C:/Users/you/Documents/my_receipts.json
+```
+
+The file must have the same shape as the sample file (a `receipts` list; each receipt with `id`, `store`,
+`date`, `items`, `subtotal`, `tax`, `total` and `payment`). If something is missing, the bot won't start and
+the message names the receipt and field to fix. Never put card numbers in the file: record only "card" or
+"cash".
+
+### 1.4 Optional: run a local model with Ollama
 
 Instead of an online model, ReceiptBot can use a model running on your own computer with
 [Ollama](https://ollama.com): free, works offline, and your questions never leave the machine. It is
@@ -183,7 +197,7 @@ bot > Tools used for the last answer:
 | *The local model ... isn't downloaded* | The model in `OLLAMA_MODEL` hasn't been pulled | Run the `ollama pull` command the message shows |
 | *The local model ... can't use tools* | That model doesn't support tool calling | Use `qwen2.5:3b` or `llama3.2` |
 | *No module named 'ProjectMain'* | The terminal is in the wrong folder | `cd` to the `H-TECHIN509-2026` folder (run `pwd` to check) |
-| *ReceiptBot can't start: ...* | The receipts file is missing or broken | The message names the receipt and field to fix |
+| *ReceiptBot can't start: ...* | The receipts file is missing or broken (or `RECEIPTS_PATH` points to the wrong file) | The message names the receipt and field to fix |
 | Answers start with *"Based on the documents:"* and just quote text | No API key, so it's in offline mode | Add your key (section 1.2) |
 | *I can only help with your saved receipts...* for a fair question | The steering check didn't recognize it | Add a receipt word (store, item, "receipt", "total") or a guide topic |
 | *I couldn't finish that within the step limit* | The model asked for more than 4 tool calls | Ask a simpler or more specific question |

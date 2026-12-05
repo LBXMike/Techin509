@@ -18,4 +18,5 @@ def offline(monkeypatch, tmp_path):
     """
     monkeypatch.setenv("OPENAI_API_KEY", "")
     monkeypatch.delenv("RIBOT_LLM", raising=False)
+    monkeypatch.delenv("RECEIPTS_PATH", raising=False)  # always the repo's sample receipts
     monkeypatch.setattr("ProjectMain.conversation_log.LOG_DIR", tmp_path / "logs")
