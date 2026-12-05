@@ -1,0 +1,147 @@
+# ReceiptBot User Manual
+
+ReceiptBot answers questions about your saved receipts (Walmart, Target, Safeway) and your household guides:
+keeping receipts, returns and refunds, food storage, budget categories, checking receipts, and shopping
+routine. It runs in a terminal. For guide questions it searches the documents itself and tells you which one
+it used.
+
+## 1. One-time setup
+
+### 1.1 Use the project's Python (the most common cause of crashes)
+
+Your computer has two Pythons. Only the project's virtual environment (`.venv`) has the `openai` package
+the bot needs to reach the model. With the other one, every question fails with
+*"this Python doesn't have the 'openai' package"*.
+
+In VS Code:
+
+1. Press **Ctrl+Shift+P**, type **Python: Select Interpreter**, and choose the one that shows **`.venv`**.
+2. Close the terminal (trash-can icon) and open a new one with **Ctrl+`**. The prompt should now start
+   with `(.venv)`.
+
+If you skip this, always start the bot with the full path, `.venv\Scripts\python`, as shown in section 2.
+
+### 1.2 Set up the API key in `.env`
+
+The `.env` file in the repository folder holds your key. Never commit it or paste it anywhere.
+
+For an **OpenRouter** key (it starts with `sk-or-`), all three lines are needed:
+
+```text
+OPENAI_API_KEY=sk-or-...your key...
+OPENAI_BASE_URL=https://openrouter.ai/api/v1
+CHAT_MODEL=openai/gpt-4o-mini
+```
+
+For an **OpenAI** key (starts with `sk-` but not `sk-or-`), only `OPENAI_API_KEY` is needed.
+
+**No key?** Leave `OPENAI_API_KEY=` empty. The bot then runs offline with a stand-in model: commands and
+search work, but answers are just quotes from the top search result.
+
+## 2. Starting and stopping
+
+From the repository folder (`H-TECHIN509-2026`, the one that contains `ProjectMain`):
+
+```text
+.venv\Scripts\python -m ProjectMain.receipt_bot
+```
+
+If you set the interpreter in 1.1 and your prompt shows `(.venv)`, `python -m ProjectMain.receipt_bot`
+works too.
+
+You'll see `ReceiptBot is ready.` and a `you >` prompt. Type a question and press Enter.
+
+To quit, type `/exit`, or press **Ctrl+C**.
+
+## 3. Asking questions
+
+Just type in plain English. Some examples that work well:
+
+| Kind | Example |
+|---|---|
+| Receipts | How much was the milk at Walmart? |
+| | What was my total at Target on 2026-10-08? |
+| | Did I pay with a card at Safeway? |
+| Household guides | How long should I keep grocery receipts? |
+| | How many days do we give ourselves to return something? |
+| | The ink on my receipt is fading. What should I do? |
+| Dates | How many days ago did I shop at Target? |
+| What it knows | Which documents do you have? |
+| Follow-ups | How much was that? (right after a receipt question) |
+
+Example:
+
+```text
+you > How much was the milk at Walmart?
+bot > The milk at Walmart was $3.49. This is from Receipt R1, dated 2026-10-01.
+```
+
+When an answer comes from a guide, it ends with a source such as
+`[source: returns_refunds.md#deadline-we-set-ourselves]`.
+
+### What it will not do
+
+- **Off-topic questions** ("What's the capital of France?") get a short message listing what it can help with.
+  They are not sent to the model.
+- **Card details** (number, PIN, CVV) are never given: *"I don't store card information for safety reasons."*
+  Asking *how* you paid is fine.
+- **Facts it can't find.** It says it doesn't know rather than guess.
+
+## 4. Commands
+
+Type these at the `you >` prompt:
+
+| Command | What it does |
+|---|---|
+| `/help` | List the commands |
+| `/receipts` | List the receipts the bot can see |
+| `/search [question]` | Show the matching document sections with scores and sources, without asking the model |
+| `/trace` | Show which tools the bot used for its last answer, and what they returned |
+| `/history` | Show the conversation the model sees |
+| `/save [name]` | Save the conversation (default name `latest`) to `ProjectMain/conversations/` |
+| `/load [name]` | Load a saved conversation and continue it |
+| `/reset` | Clear the conversation and start over |
+| `/exit` | Quit |
+
+`/trace` is the best way to see what the bot did. For example:
+
+```text
+you > /trace
+bot > Tools used for the last answer:
+  1. search_documents({'query': 'return policy'}) -> No relevant documents found ...
+  2. search_documents({'query': 'return window'}) -> [source: returns_refunds.md#deadline-we-set-ourselves] ...
+```
+
+## 5. Getting better answers
+
+- **Use the words the guides use.** Search matches exact words. "Faded print" works better than
+  "disappearing ink", and "return deadline" works better than "return policy". The bot retries with other
+  words, but not always.
+- **Return questions: ask for the rule first.** The bot sometimes works out the days since a purchase but
+  forgets to look up the 21-day household rule, and then says it doesn't know. Ask
+  "What is our return deadline?" first, then "Can I still return what I bought at Target on 2026-10-08?"
+- **Check with `/trace`** whenever an answer looks wrong or has no source. If it shows no
+  `search_documents` call, the answer did not come from your guides.
+- **Long conversations:** the model sees only the last 10 questions and answers. Use `/reset` when you change topics.
+
+## 6. Troubleshooting
+
+| What you see | Cause | Fix |
+|---|---|---|
+| *Can't reach the model: this Python doesn't have the 'openai' package* | Started with the wrong Python | Section 1.1, or start with `.venv\Scripts\python` |
+| *Can't reach the model: the API key was rejected (401)* | Wrong key, or an OpenRouter key without `OPENAI_BASE_URL` | Section 1.2. Check for spaces or quotes around the key |
+| *Can't reach the model: ... ConnectionError* or *APIConnectionError* | No internet, or the service is down | Check your connection and try again. Your question was not saved |
+| *No module named 'ProjectMain'* | The terminal is in the wrong folder | `cd` to the `H-TECHIN509-2026` folder (run `pwd` to check) |
+| *ReceiptBot can't start: ...* | The receipts file is missing or broken | The message names the receipt and field to fix |
+| Answers start with *"Based on the documents:"* and just quote text | No API key, so it's in offline mode | Add your key (section 1.2) |
+| *I can only help with your saved receipts...* for a fair question | The steering check didn't recognize it | Add a receipt word (store, item, "receipt", "total") or a guide topic |
+| *I couldn't finish that within the step limit* | The model asked for more than 4 tool calls | Ask a simpler or more specific question |
+
+None of these errors close the bot. Fix the cause, then ask again.
+
+## 7. Privacy
+
+- Conversations are saved only when you use `/save`, as plain unencrypted JSON in `ProjectMain/conversations/`.
+- With a key set, your question, recent conversation, receipts, and the found document sections are sent to
+  the model provider.
+- All receipts and documents in this project are synthetic examples.

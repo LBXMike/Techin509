@@ -13,6 +13,8 @@ python -m ProjectMain.receipt_bot          # chat with ReceiptBot (now with /sav
 python -m pytest ProjectMain/tests         # run all tests here (155 tests, always offline)
 ```
 
+**How to use the bot:** [USER_MANUAL.md](USER_MANUAL.md) (setup, commands, troubleshooting).
+
 **Study guide:** [STUDY_GUIDE.md](../STUDY_GUIDE.md) (in the main folder) explains every function in Projects 1 and 2 and
 each Python technique they use, tagged by where it appears in the course.
 

@@ -351,6 +351,27 @@ def steering_message(receipts: list[dict]) -> str:
 
 # --- Routing ---------------------------------------------------------------------
 
+def model_error_message(error: Exception) -> str:
+    """A plain-language explanation for a failed model call (nothing is saved to history)."""
+    if isinstance(error, ModuleNotFoundError) and error.name == "openai":
+        return (
+            "Can't reach the model: this Python doesn't have the 'openai' package. "
+            r"Start the bot with .venv\Scripts\python -m ProjectMain.receipt_bot "
+            "(see ProjectMain/USER_MANUAL.md)."
+        )
+    status = getattr(error, "status_code", None)
+    if status == 401:
+        return (
+            "Can't reach the model: the API key was rejected (401). Check OPENAI_API_KEY "
+            "and, for an OpenRouter key, OPENAI_BASE_URL in .env (see ProjectMain/USER_MANUAL.md)."
+        )
+    detail = f" ({status})" if status else ""
+    return (
+        f"Can't reach the model{detail}: {type(error).__name__}: {error}. "
+        "Your question was not saved; please try again."
+    )
+
+
 def ask(session: Session, question: str) -> Reply:
     """Answer with the agent loop; save only the question and final answer to history.
 
@@ -359,7 +380,10 @@ def ask(session: Session, question: str) -> Reply:
     """
     system_prompt = session.bot.history[0]["content"]
     tools = make_tools(lambda: get_retriever(session))
-    turn = run_agent(question, system_prompt, session.bot.history[1:], tools, session.chat_fn)
+    try:
+        turn = run_agent(question, system_prompt, session.bot.history[1:], tools, session.chat_fn)
+    except Exception as e:  # noqa: BLE001 - any model failure: explain, keep the bot running
+        return Reply(model_error_message(e))
     session.last_turn = turn
     session.bot.add_turn("user", question)
     session.bot.add_turn("assistant", turn.answer)

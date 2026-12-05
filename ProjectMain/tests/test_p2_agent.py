@@ -262,3 +262,27 @@ def test_trace_when_no_tool_was_used(session):
 def test_memory_demo_still_works_offline(session):
     handle_input(session, "My name is Mike.")
     assert "Mike" in handle_input(session, "What's my name?").text
+
+
+# --- A failing model never crashes the bot -------------------------------------------
+
+def broken_model(error):
+    def chat_fn(messages, declarations):
+        raise error
+    return chat_fn
+
+
+class FakeAuthError(Exception):
+    status_code = 401
+
+
+@pytest.mark.parametrize("error, expected", [
+    (ModuleNotFoundError("No module named 'openai'", name="openai"), r".venv\Scripts\python"),
+    (FakeAuthError("Incorrect API key"), "key was rejected (401)"),
+    (ConnectionError("network down"), "ConnectionError: network down"),
+])
+def test_model_failure_gives_a_message_not_a_crash(session, error, expected):
+    session.chat_fn = broken_model(error)
+    reply = handle_input(session, "How much was the milk at Walmart?")
+    assert expected in reply.text and reply.keep_running
+    assert len(session.bot.history) == 1  # the failed question was not saved
