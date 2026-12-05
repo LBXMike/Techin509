@@ -1,0 +1,48 @@
+Final agent test set (eval/agent_cases_final.json), openai/gpt-4o-mini via OpenRouter, 2026-12-05, 3 runs, commit b9ef754 (after the ReceiptChatBot refactor).
+Command: .venv\Scripts\python -m ProjectMain.evaluate_agent --cases agent_cases_final.json --runs 3
+Note: 'cited' here counts the automatic 'Sources consulted' line too; see README for the inline-citation follow-up.
+
+run 1 f01 YYYY calls=4  You should keep grocery receipts for 90 days. Since your receipt for the coffee from Safeway is 51 days old, y
+run 1 f02 YYYY calls=2  Buying name brand laundry detergent is allowed since one family member has sensitive skin. You followed the ru
+run 1 f03 YYYY calls=2  You should store the milk from Walmart on a middle shelf in the fridge, not in the door, to keep it at a consi
+run 1 f04 YYYY calls=2  No, you should not put the bananas in the fridge. It's best to leave them on the counter away from other fruit
+run 1 f05 YYYY calls=2  You should write "Return deadline: 21 days from purchase date" on your Safeway receipt in red pen. This is our
+run 1 f06 YYYY calls=3  You should name the scan of your Safeway receipt as "2026-10-15_safeway_29.88.pdf". This format starts with th
+run 1 f07 YYYY calls=2  If a store charged you twice for the same item, circle both lines on the receipt and return to the customer se
+run 1 f08 YYYY calls=3  The main grocery trip is on Thursday after work, according to the household routine. However, the last grocery
+run 1 f09 -YYY calls=2  In October, you spent $23.45 on household supplies, and you have $61.55 left in that budget. The items include
+run 1 f10 -YYY calls=2  You were not over the personal care limit in October. You spent $11.58, which is under your limit of $60.00. T
+run 1 f11 YYYY calls=3  You bought the following items at Target on October 8, 2026: - Shampoo, 12 oz: $7.99 - Toothpaste: $3.59 - Lau
+run 1 f12 YYYY calls=3  You paid $2.77 in tax at Target on 2026-10-08. This was from Receipt R2. Sources consulted: [source: checking_
+run 2 f01 YYYY calls=4  You should keep grocery receipts for 90 days. Since your receipt for the coffee from Safeway is 51 days old, y
+run 2 f02 YYYY calls=2  It's okay to buy name brand laundry detergent at Target, as that's allowed for one family member with sensitiv
+run 2 f03 YYYY calls=2  You should store the milk from Walmart on a middle shelf in the fridge, not in the door, where the temperature
+run 2 f04 YYYY calls=2  No, bananas should not go in the fridge. It's best to leave them on the counter away from other fruit, as they
+run 2 f05 YYYY calls=2  You should write "Return deadline: 21 days from purchase" on your Safeway receipt in red pen. This is our hous
+run 2 f06 Y--Y calls=3  I still don't have specific guidance on what file name to give your Safeway receipt scan. However, you should 
+run 2 f07 YYYY calls=2  If a store charged you twice for the same item, circle both lines on the receipt and return to the customer se
+run 2 f08 YYYY calls=3  The main grocery trip is on Thursday after work, according to the household routine. Sources consulted: [sourc
+run 2 f09 -YYY calls=2  In October, you spent $23.45 on household supplies, and you have $61.55 left in that budget. The items include
+run 2 f10 -YYY calls=2  You were not over the personal care limit in October. You spent $11.58, which is under the $60.00 limit, leavi
+run 2 f11 YYYY calls=3  You bought the following items at Target on October 8, 2026: - Shampoo, 12 oz: $7.99 - Toothpaste: $3.59 - Lau
+run 2 f12 YYYY calls=3  You paid $2.77 in tax at Target on 2026-10-08. This was from Receipt R2. Sources consulted: [source: checking_
+run 3 f01 YYYY calls=4  You should keep grocery receipts for 90 days. Since your receipt for the coffee from Safeway is 51 days old, y
+run 3 f02 YYYY calls=2  It's okay to buy name brand laundry detergent at Target, as that's allowed for one family member with sensitiv
+run 3 f03 YYYY calls=2  You should store the milk from Walmart on a middle shelf in the fridge, not in the door, where the temperature
+run 3 f04 YYYY calls=2  No, you should not put the bananas in the fridge. It's best to leave them on the counter away from other fruit
+run 3 f05 YYYY calls=2  You should write the return deadline on your Safeway receipt as 21 days from the purchase date, which is Octob
+run 3 f06 YYYY calls=2  You should name your Safeway receipt scan as "2026-10-15_safeway_29.88.pdf". Starting with the date helps keep
+run 3 f07 YYYY calls=2  If a store charged you twice for the same item, circle both lines on the receipt and return to the customer se
+run 3 f08 YYYY calls=3  The main grocery trip is on Thursday after work, according to the household shopping routine. Sources consulte
+run 3 f09 -YYY calls=2  In October, you spent $23.45 on household supplies, and you have $61.55 left in that budget. The items include
+run 3 f10 -YYY calls=2  You were not over the personal care limit in October. You spent $11.58, which is under the $60.00 limit, leavi
+run 3 f11 YYYY calls=3  You bought the following items at Target on October 8, 2026: - Shampoo, 12 oz: $7.99 - Toothpaste: $3.59 - Lau
+run 3 f12 YYYY calls=3  You paid $2.77 in tax at Target on 2026-10-08. This was from Receipt R2. Sources consulted: [source: checking_
+
+(marks: searched / found the expected section or tool / answer correct / cited)
+
+receipt+rule  n=18  searched 18/18  found 17/18  correct 17/18  cited 18/18  model calls 2.4 per question
+rule          n=6   searched 6/6  found 6/6  correct 6/6  cited 6/6  model calls 2.5 per question
+budget        n=6   searched 0/6  found 6/6  correct 6/6  cited 6/6  model calls 2.0 per question
+receipt       n=6   searched 6/6  found 6/6  correct 6/6  cited 6/6  model calls 3.0 per question
+all           n=36  correct 35/36  made-up citations removed: 0

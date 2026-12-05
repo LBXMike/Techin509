@@ -73,8 +73,25 @@ def test_uncited_answer_gets_the_sources_it_consulted(bot):
     bot.chat_fn = Scripted(tool_use("search_documents", {"query": "reusable bags car"}),
                            text("Keep six bags in the car."))
     answer = bot.ask("How many bags should be in the car?")
-    assert answer.text.startswith("Keep six bags in the car.\n\nSources consulted: ")
-    assert "[source: shopping_routine.md#bags]" in answer.text
+    assert answer.text == ("Keep six bags in the car.\n\n"
+                           "Sources consulted: [source: shopping_routine.md#bags]")
+    assert answer.sources_added and bot.log.records()[0].sources_added
+
+
+def test_sources_line_lists_only_the_best_match_of_each_search(bot):
+    # Live run: listing every hit showed "bags" and "raw poultry" for a receipt-keeping answer.
+    bot.chat_fn = Scripted(tool_use("search_documents", {"query": "keep grocery receipts"}, "t1"),
+                           tool_use("search_documents", {"query": "return deadline"}, "t2"),
+                           text("Keep it."))
+    answer = bot.ask("Should I keep my receipt?")
+    assert [c.source_id for c in answer.citations] == [
+        "receipt_filing.md#how-long-to-keep-them", "returns_refunds.md#deadline-we-set-ourselves"]
+
+
+def test_inline_citation_is_not_marked_as_added(bot):
+    bot.chat_fn = Scripted(tool_use("search_documents", {"query": "reusable bags car"}),
+                           text("Six [source: shopping_routine.md#bags]."))
+    assert not bot.ask("How many bags?").sources_added
 
 
 def test_budget_answer_may_cite_the_budget_guide(bot):

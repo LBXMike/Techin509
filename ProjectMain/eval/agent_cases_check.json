@@ -1,0 +1,21 @@
+{
+  "_note": "Check set for the citation follow-up (search-check wording + best-match fallback), written 2026-12-05 BEFORE running it. None of these questions appear in agent_cases.json or agent_cases_final.json. Same fields as those files. Today is 2026-12-05.",
+  "cases": [
+    {"id": "c01", "kind": "receipt+rule", "question": "Should I keep the rice from Safeway in the fridge?",
+     "source": "food_storage.md#dry-goods", "answer_has": ["cupboard", "airtight"]},
+    {"id": "c02", "kind": "receipt+rule", "question": "Once I open the ground coffee I bought at Safeway, how long should it last?",
+     "source": "food_storage.md#dry-goods", "answer_has": ["two weeks", "2 weeks"]},
+    {"id": "c03", "kind": "receipt+rule", "question": "Can I return the opened toothpaste from Target because I don't like the taste?",
+     "source": "returns_refunds.md#opened-or-used-products", "answer_has": ["defect"]},
+    {"id": "c04", "kind": "rule", "question": "What should I do if something I paid for is missing from my bag when I get home?",
+     "source": "checking_receipts.md#item-missing-from-the-bag", "answer_has": ["24 hours"]},
+    {"id": "c05", "kind": "rule", "question": "What happens to unspent budget money at the end of the month?",
+     "source": "budget_categories.md#monthly-review", "answer_has": ["roll", "emergency"]},
+    {"id": "c06", "kind": "budget", "question": "How much did I spend on groceries in October compared with the limit?",
+     "source": null, "tool": "budget_check", "answer_has": ["42.93"]},
+    {"id": "c07", "kind": "receipt", "question": "How much did the paper towels cost at Walmart?",
+     "source": null, "answer_has": ["6.97"]},
+    {"id": "c08", "kind": "receipt", "question": "At which store did I pay with cash?",
+     "source": null, "answer_has": ["Safeway"]}
+  ]
+}

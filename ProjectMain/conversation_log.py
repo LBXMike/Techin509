@@ -39,6 +39,7 @@ class LogRecord(BaseModel):
     answer: str
     citations: list[Citation] = []
     removed_citations: list[str] = []
+    sources_added: bool = False  # the model cited nothing; "Sources consulted:" was added
     tools: list[ToolCallRecord] = []
     search_check: bool = False
     hit_cap: bool = False

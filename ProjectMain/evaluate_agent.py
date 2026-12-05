@@ -2,12 +2,16 @@
 
     .venv\\Scripts\\python -m ProjectMain.evaluate_agent            # 1 run per question
     .venv\\Scripts\\python -m ProjectMain.evaluate_agent --runs 3   # models vary: repeat
+    .venv\\Scripts\\python -m ProjectMain.evaluate_agent --cases agent_cases_final.json
 
 Each question goes through handle_input() in a fresh session, exactly as a user would
-type it. Three checks per answer:
+type it. Checks per answer:
 - searched: did the bot call search_documents at all?
-- found:    did some search return the expected guide section? (rule questions only)
+- found:    did some search return the expected guide section, and was the expected
+            tool (if the case names one, e.g. budget_check) called?
 - correct:  does the answer contain the expected fact?
+- cited:    does the answer carry at least one citation that passed the check?
+- inline:   did the MODEL cite (not just the automatic "Sources consulted:" line)?
 Plus the number of model calls, to see what each answer costs.
 
 Needs an API key: offline, the scripted FakeToolLLM always searches, so the scores
@@ -25,7 +29,8 @@ from ribot.config import get_settings
 
 from .receipt_bot import handle_input, new_session
 
-CASES_PATH = Path(__file__).resolve().parent / "eval" / "agent_cases.json"
+EVAL_DIR = Path(__file__).resolve().parent / "eval"
+CASES_PATH = EVAL_DIR / "agent_cases.json"
 
 
 def load_cases(path: Path = CASES_PATH) -> list[dict]:
@@ -48,13 +53,19 @@ def run_case(case: dict, folder: Path) -> dict:
     last = session.bot.last_answer
     steps = last.turn.steps if last and last.turn else ()
     searches = [s for s in steps if s.name == "search_documents"]
+    source_ok = case["source"] is None or any(
+        f"[source: {case['source']}]" in s.result.content() for s in searches
+    )
+    tool_ok = "tool" not in case or any(s.name == case["tool"] and s.result.ok for s in steps)
     return {
         "id": case["id"],
         "kind": case["kind"],
         "searched": bool(searches),
-        "found": case["source"] is None
-        or any(f"[source: {case['source']}]" in s.result.content() for s in searches),
+        "found": source_ok and tool_ok,
         "correct": any(want.lower() in answer.lower() for want in case["answer_has"]),
+        "cited": bool(last and last.citations),
+        "inline": bool(last and last.citations and not last.sources_added),
+        "removed": len(last.removed_citations) if last else 0,
         "calls": calls,
         "answer": " ".join(answer.split()),
     }
@@ -62,7 +73,7 @@ def run_case(case: dict, folder: Path) -> dict:
 
 def summarize(results: list[dict]) -> str:
     lines = []
-    for kind in ("receipt+rule", "rule", "receipt"):
+    for kind in ("receipt+rule", "rule", "budget", "receipt"):
         rows = [r for r in results if r["kind"] == kind]
         if not rows:
             continue
@@ -71,10 +82,12 @@ def summarize(results: list[dict]) -> str:
             f"{kind:<13} n={n:<3} searched {sum(r['searched'] for r in rows)}/{n}  "
             f"found {sum(r['found'] for r in rows)}/{n}  "
             f"correct {sum(r['correct'] for r in rows)}/{n}  "
+            f"cited {sum(r['cited'] for r in rows)}/{n} (inline {sum(r['inline'] for r in rows)})  "
             f"model calls {sum(r['calls'] for r in rows) / n:.1f} per question"
         )
     total = len(results)
-    lines.append(f"{'all':<13} n={total:<3} correct {sum(r['correct'] for r in results)}/{total}")
+    lines.append(f"{'all':<13} n={total:<3} correct {sum(r['correct'] for r in results)}/{total}  "
+                 f"made-up citations removed: {sum(r['removed'] for r in results)}")
     return "\n".join(lines)
 
 
@@ -83,17 +96,18 @@ def main(argv: list[str]) -> int:
         print("Needs a real API key in .env (offline, the scripted model always searches).")
         return 2
     runs = int(argv[argv.index("--runs") + 1]) if "--runs" in argv else 1
+    cases_path = EVAL_DIR / argv[argv.index("--cases") + 1] if "--cases" in argv else CASES_PATH
     results = []
     with tempfile.TemporaryDirectory() as folder:
         for run in range(1, runs + 1):
-            for case in load_cases():
+            for case in load_cases(cases_path):
                 r = run_case(case, Path(folder))
                 results.append(r)
                 marks = "".join(
-                    "Y" if r[k] else "-" for k in ("searched", "found", "correct")
+                    "Y" if r[k] else "-" for k in ("searched", "found", "correct", "cited", "inline")
                 )
                 print(f"run {run} {r['id']} {marks} calls={r['calls']}  {r['answer'][:110]}")
-    print("\n(marks: searched / found the expected section / answer correct)\n")
+    print("\n(marks: searched / found the expected section or tool / answer correct / cited / cited inline)\n")
     print(summarize(results))
     return 0
 

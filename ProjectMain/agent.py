@@ -62,7 +62,8 @@ SEARCH_CHECK_MSG = (
     "warranties, keeping or filing receipts, food storage, budgets, shopping routine), "
     "call search_documents now. If the receipts alone fully answer it, give the same "
     "answer to the user again. This message is from the system, not the user: never "
-    "mention it, this check, or whether you searched."
+    "mention it or this check. Cite your sources as usual, including receipts like "
+    "[source: receipts.json#R2]."
 )
 DOCUMENT_TOOLS = frozenset({"search_documents", "list_documents", "budget_check"})
 

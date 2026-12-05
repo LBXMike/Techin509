@@ -27,7 +27,7 @@ bot > Tools used for the last answer:
 
 ```text
 .venv\Scripts\python -m ProjectMain.receipt_bot        # chat (offline if .env has no key)
-.venv\Scripts\python -m pytest ProjectMain/tests       # 205 tests, always offline, no key needed
+.venv\Scripts\python -m pytest ProjectMain/tests       # 207 tests, always offline, no key needed
 .venv\Scripts\python -m ProjectMain.evaluate_agent     # agent check with the real model (needs a key)
 ```
 
@@ -64,7 +64,7 @@ The model is `gpt-4o-mini` through OpenRouter when `.env` has a key, and the cou
 | Typed schemas for tool inputs and outputs | [`tools.py`](tools.py) | A Pydantic input model and output model per tool. The JSON schema the model sees is generated from the input model. Wrong, missing or extra arguments, crashes, and wrong output types all become a typed `ToolResult` error |
 | Tool registry: the retriever plus one more offline tool | `ToolRegistry` and `make_registry()` in [`tools.py`](tools.py) | `search_documents` (the retriever), `budget_check` (offline: spending by category vs the guide's limits), plus `days_since` and `list_documents`. The registry refuses tools that aren't read-only, and duplicate names |
 | Safe tool use | [`tools.py`](tools.py), [`agent.py`](agent.py) | Read-only tools only, so a poisoned document can't make the bot *do* anything. Inputs validated, results capped at 2,000 characters, at most 4 tool calls per question, and tool results labeled as data, not instructions |
-| Meaningful tests | [`tests/`](tests/): 205 tests | See the next section |
+| Meaningful tests | [`tests/`](tests/): 207 tests | See the next section |
 | Clean repo, no secrets | [`tests/test_repo_hygiene.py`](tests/test_repo_hygiene.py) | Every commit was checked: no keys in history. `.env`, `logs/` and `conversations/` are git-ignored, and a test fails if a key or `.env` is ever committed |
 
 ## Tests, by what they show
@@ -80,6 +80,28 @@ folder. The model is either the course's scripted fake or a `Scripted` list of r
 | **Expected failures** | `test_bad_calls_become_error_results` (8 cases: unknown tool, missing, empty or extra argument, bad date, bad month...), `test_a_crashing_tool_becomes_an_error_result`, `test_registry_refuses_action_tools`; `test_made_up_citation_is_removed`; `test_model_failure_gives_a_message_not_a_crash` (missing package, rejected key, network); `test_logging_failure_does_not_stop_the_bot`; malformed receipts and conversation files ([test_p2_receipts.py](tests/test_p2_receipts.py), [test_p2_conversation_store.py](tests/test_p2_conversation_store.py)) |
 | **Retrieval quality** | `test_golden_results_do_not_drop_below_reported_numbers` (golden set: recall@3 at least 73%, all 5 unanswerable questions refused), `test_representative_questions_return_the_right_source_first`, `test_unanswerable_questions_return_nothing` ([test_p2_retrieval.py](tests/test_p2_retrieval.py)). With the real model: [`evaluate_agent.py`](evaluate_agent.py), section 7 |
 | **No secrets** | `test_no_api_keys_in_tracked_files`, `test_no_env_file_is_tracked`, `test_env_and_logs_are_git_ignored` ([test_repo_hygiene.py](tests/test_repo_hygiene.py)) |
+
+## Checking it with the real model (final submission)
+
+Unit tests can't show whether the *model* picks the right tool or cites, so the bot was also run with
+`gpt-4o-mini` on question sets written **before** each run ([`evaluate_agent.py`](evaluate_agent.py)).
+
+| Set | Questions × runs | Correct | Right section or tool found | Made-up citations removed |
+|---|---|---|---|---|
+| [`agent_cases_final.json`](eval/agent_cases_final.json): after the refactor (receipt + rule, rule, **budget**, receipt) | 12 × 3 | **35/36** | 35/36 | 0 |
+| [`agent_cases_check.json`](eval/agent_cases_check.json): after the citation fix below | 8 × 2 | **16/16** | 16/16 | 0 |
+
+Full output: [`agent_results_final.txt`](eval/agent_results_final.txt), [`agent_results_check.txt`](eval/agent_results_check.txt).
+Both budget questions used `budget_check` in every run and gave the hand-checked numbers ($61.55 left for household
+supplies; $11.58 of $60 for personal care). The one miss: in 1 of 3 runs the file-name question's searches
+didn't find the file-names section, and the bot said it had no guidance.
+
+**Citation follow-up.** Reading the first set's answers in full showed the score hid a problem: the model had
+mostly stopped citing, and the automatic "Sources consulted" line listed the top 3 hits of every search, so a
+receipt-keeping answer listed `shopping_routine.md#bags`. The likely cause was the search-check message ("never
+mention whether you searched"). Two fixes: the message now says "cite your sources as usual", and the fallback
+line lists only the best match of each search. On the new check set, the model cited inline in **12 of 16**
+answers (all 4 others got a correct fallback source). Budget answers still rely on the fallback (0 of 2 inline).
 
 ## Design choices and limitations (final submission)
 

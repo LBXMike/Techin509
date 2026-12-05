@@ -81,6 +81,7 @@ class Answer:
     turn: AgentTurn | None = None  # the tool trace; None if the model call failed
     removed_citations: tuple[str, ...] = ()  # cited ids the bot never saw
     error: str | None = None
+    sources_added: bool = False  # True: the model cited nothing; "Sources consulted:" added
 
     @property
     def ok(self) -> bool:
@@ -137,15 +138,19 @@ class ReceiptChatBot:
         except Exception as e:  # noqa: BLE001 - any model failure: explain, keep running
             answer = Answer(text=model_error_message(e), error=f"{type(e).__name__}: {e}")
         else:
-            consulted = []  # sources tools returned, in order (budget_check reads the guide)
+            # Fallback sources if the model cites nothing: the BEST match of each search
+            # (not every hit, which listed unrelated sections), and the budget guide if
+            # budget_check ran.
+            consulted = []
             for step in turn.steps:
-                if step.result.ok and isinstance(step.result.output, SearchOutput):
-                    consulted += [hit.source_id for hit in step.result.output.hits]
+                output = step.result.output
+                if step.result.ok and isinstance(output, SearchOutput) and output.hits:
+                    consulted.append(output.hits[0].source_id)
                 elif step.result.ok and step.name == "budget_check":
                     consulted.append(BUDGET_SOURCE)
             grounded = ground(turn.answer, self._allowed_sources(turn), consulted)
             answer = Answer(grounded.text, tuple(grounded.citations), turn,
-                            tuple(grounded.removed))
+                            tuple(grounded.removed), sources_added=grounded.added_sources)
             self.history.append({"role": "user", "content": question})
             self.history.append({"role": "assistant", "content": answer.text})
         self.last_answer = answer
@@ -178,6 +183,7 @@ class ReceiptChatBot:
         return LogRecord(
             time=datetime.now(), question=question, answer=answer.text,
             citations=list(answer.citations), removed_citations=list(answer.removed_citations),
+            sources_added=answer.sources_added,
             tools=tools, search_check=bool(turn and turn.checked),
             hit_cap=bool(turn and turn.hit_cap), error=answer.error,
         )
