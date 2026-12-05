@@ -2,6 +2,9 @@
 openai>=1.40
 python-dotenv>=1.0
 
+# ProjectMain final submission: typed tool schemas (also installed by openai)
+pydantic>=2.6
+
 # Week 5+: numerical computing (the "real" vector path; the course also shows pure Python)
 numpy>=1.26
 

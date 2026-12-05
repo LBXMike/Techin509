@@ -73,6 +73,6 @@ def test_bot_exits_cleanly_when_receipts_are_broken(monkeypatch, capsys):
     def bad_load():
         raise ReceiptDataError("Receipt R1 is missing: store.")
 
-    monkeypatch.setattr("ProjectMain.receipt_bot.load_receipts", bad_load)
+    monkeypatch.setattr("ProjectMain.chatbot.load_receipts", bad_load)
     assert main() == 1
     assert "can't start: Receipt R1 is missing: store." in capsys.readouterr().out

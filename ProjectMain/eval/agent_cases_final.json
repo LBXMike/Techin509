@@ -1,0 +1,29 @@
+{
+  "_note": "Final-submission agent test set, written 2026-12-05 AFTER the ReceiptChatBot refactor and BEFORE running it, so it is unseen by every change so far. `source`: a chunk id some search_documents call must return (null = not needed). `tool`: a tool that must be called (optional). `answer_has`: the answer must contain at least one of these (case-insensitive). Today is 2026-12-05.",
+  "cases": [
+    {"id": "f01", "kind": "receipt+rule", "question": "Is my receipt for the coffee from Safeway old enough to throw away?",
+     "source": "receipt_filing.md#how-long-to-keep-them", "answer_has": ["90"]},
+    {"id": "f02", "kind": "receipt+rule", "question": "The laundry detergent I got at Target is a name brand. Is that against our rules?",
+     "source": "shopping_routine.md#choosing-brands", "answer_has": ["sensitive skin"]},
+    {"id": "f03", "kind": "receipt+rule", "question": "Where in the fridge should I put the milk from Walmart?",
+     "source": "food_storage.md#dairy-and-eggs", "answer_has": ["middle shelf"]},
+    {"id": "f04", "kind": "receipt+rule", "question": "Should the bananas I bought at Walmart go in the fridge?",
+     "source": "food_storage.md#fruit", "answer_has": ["counter"]},
+    {"id": "f05", "kind": "receipt+rule", "question": "What should I write on my Safeway receipt so I remember the return deadline?",
+     "source": "returns_refunds.md#deadline-we-set-ourselves", "answer_has": ["red pen"]},
+    {"id": "f06", "kind": "receipt+rule", "question": "What file name should I give the scan of my Safeway receipt?",
+     "source": "receipt_filing.md#file-names", "answer_has": ["2026-10-15", "date first"]},
+    {"id": "f07", "kind": "rule", "question": "What do we do if a store charged us twice for the same thing?",
+     "source": "checking_receipts.md#charged-twice", "answer_has": ["customer service"]},
+    {"id": "f08", "kind": "rule", "question": "Which day is the main grocery trip?",
+     "source": "shopping_routine.md#who-shops-and-when", "answer_has": ["thursday"]},
+    {"id": "f09", "kind": "budget", "question": "How much did I spend on household supplies in October, and how much of that budget is left?",
+     "source": null, "tool": "budget_check", "answer_has": ["61.55"]},
+    {"id": "f10", "kind": "budget", "question": "Was I over the personal care limit in October?",
+     "source": null, "tool": "budget_check", "answer_has": ["11.58"]},
+    {"id": "f11", "kind": "receipt", "question": "What did I buy at Target?",
+     "source": null, "answer_has": ["notebook"]},
+    {"id": "f12", "kind": "receipt", "question": "How much tax did I pay at Target?",
+     "source": null, "answer_has": ["2.77"]}
+  ]
+}

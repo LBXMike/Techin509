@@ -1,0 +1,28 @@
+Citation follow-up check set (eval/agent_cases_check.json), openai/gpt-4o-mini via OpenRouter, 2026-12-05, 2 runs.
+After: search-check message says 'cite your sources as usual'; fallback lists only the best match of each search.
+Command: .venv\Scripts\python -m ProjectMain.evaluate_agent --cases agent_cases_check.json --runs 2
+
+run 1 c01 YYYYY calls=2  You should keep the rice from Safeway in an airtight container in a cool cupboard, not in the fridge. [source:
+run 1 c02 YYYYY calls=2  Once you open the ground coffee from Safeway, it should last about two weeks if stored in an opaque, sealed ti
+run 1 c03 YYYYY calls=2  You generally can't return opened personal care products like toothpaste unless they're defective. If you have
+run 1 c04 YYYYY calls=2  If something you paid for is missing from your bag, first check your car. If it's still missing, call the stor
+run 1 c05 YYYYY calls=2  Unspent budget money at the end of the month rolls over once to the next month, and then it moves to the emerg
+run 1 c06 -YYY- calls=2  In October, you spent $42.93 on groceries, which is well below your limit of $420.00, leaving you with $377.07
+run 1 c07 YYYY- calls=3  The paper towels cost $6.97 at Walmart on October 1, 2026. You can find this on Receipt R1. Sources consulted:
+run 1 c08 YYYYY calls=3  You paid with cash at Safeway on 2026-10-15. [source: receipts.json#R3]
+run 2 c01 YYYYY calls=2  You should keep the rice from Safeway in an airtight container in a cool cupboard, not in the fridge. [source:
+run 2 c02 YYYYY calls=2  Once you open the ground coffee from Safeway, it should last about two weeks if stored in an opaque, sealed ti
+run 2 c03 YYYY- calls=2  You can't return opened personal care products like toothpaste unless they're defective. Since you don't like 
+run 2 c04 YYYYY calls=2  If something you paid for is missing from your bag, first check your car. If it's still missing, call the stor
+run 2 c05 YYYYY calls=2  Unspent budget money at the end of the month rolls over once to the next month, and then it moves to the emerg
+run 2 c06 -YYY- calls=2  In October, you spent $42.93 on groceries, which is well below your limit of $420.00. The items included were:
+run 2 c07 YYYYY calls=3  The paper towels cost $6.97 at Walmart on October 1, 2026 [source: receipts.json#R1].
+run 2 c08 YYYYY calls=3  You paid with cash at Safeway on 2026-10-15. [source: receipts.json#R3]
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=6   searched 6/6  found 6/6  correct 6/6  cited 6/6 (inline 5)  model calls 2.0 per question
+rule          n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 4)  model calls 2.0 per question
+budget        n=2   searched 0/2  found 2/2  correct 2/2  cited 2/2 (inline 0)  model calls 2.0 per question
+receipt       n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 3)  model calls 3.0 per question
+all           n=16  correct 16/16  made-up citations removed: 0

@@ -205,9 +205,9 @@ def test_search_command_shows_sources_and_leaves_history_alone():
 def test_search_command_reuses_its_index():
     session = new_session()
     handle_input(session, "/search milk")
-    first = session.retriever
+    first = session.bot.retriever
     handle_input(session, "/search eggs")
-    assert session.retriever is first
+    assert session.bot.retriever is first
 
 
 def test_search_command_off_topic_and_empty():
@@ -227,5 +227,5 @@ def test_search_command_reports_a_missing_document_folder(monkeypatch):
     def broken(receipts):
         raise CorpusError("No .md guides found")
 
-    monkeypatch.setattr("ProjectMain.receipt_bot.build_chunks", broken)
+    monkeypatch.setattr("ProjectMain.chatbot.build_chunks", broken)
     assert "unavailable" in handle_input(new_session(), "/search milk").text

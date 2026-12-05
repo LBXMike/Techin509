@@ -1,8 +1,9 @@
 # ReceiptBot — HMSTI 509 project repository
 
-> **Start here: [ProjectMain](ProjectMain/README.md)** is the current ReceiptBot. It holds Project 2 and all later
-> work, including [Week 8 document retrieval](ProjectMain/README.md#6-week-8-document-retrieval).
-> Run it with `python -m ProjectMain.receipt_bot`.
+> **Start here: [ProjectMain](ProjectMain/README.md)** is the current ReceiptBot and the **final project
+> submission**. It holds Project 2 and all later work, including [Week 8 document
+> retrieval](ProjectMain/README.md#6-week-8-document-retrieval) and the agent with typed tools and citations.
+> Run it with `.venv\Scripts\python -m ProjectMain.receipt_bot` (see the [user manual](ProjectMain/USER_MANUAL.md)).
 >
 > Project 1, as submitted, is described [below](#project-1-receiptbot-my-assistant). The rest of this README is the
 > course's `rag-starter` documentation that this project is built on.

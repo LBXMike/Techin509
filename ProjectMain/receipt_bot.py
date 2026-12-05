@@ -1,6 +1,6 @@
-"""ReceiptBot: the command loop.
+"""ReceiptBot: the terminal app around ReceiptChatBot.
 
-Run it:  python -m ProjectMain.receipt_bot
+Run it:  .venv\\Scripts\\python -m ProjectMain.receipt_bot     (see USER_MANUAL.md)
 
 How the pieces fit (each function has one job):
 
@@ -9,42 +9,26 @@ How the pieces fit (each function has one job):
         validate_input()   empty / too long -> InvalidInputError
         parse_command()    "/save october" -> ("/save", "october")
         COMMANDS[...]      one table: name -> (description, handler)
-        ask()              normal question -> agent loop (agent.py), history updated
+        steering           card details and off-topic questions never reach the model
+        ask()              session.bot.ask(): agent loop, citations, logging (chatbot.py)
 
-Memory: `session.bot.history` is the single source of truth. It always starts with the
-system message (profile + receipts) followed by user/assistant turns. Every model call
-sends the whole list, so follow-up questions can refer to earlier ones. /save writes the
-turns to JSON and /load puts them back behind a fresh system message.
+The conversation itself (history, retrieval, tools, citations, logging, save/load)
+lives in ReceiptChatBot. This file only adds what a terminal user needs on top.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, NamedTuple
 
-# Reused from Project 1 without changes.
-from ribot.chatbot import ChatBot
-from ribot.receipt_profile import build_profile_prompt
-
-# New in Project 2.
-from .conversation_store import (
-    CONVERSATIONS_DIR,
-    ConversationFileError,
-    conversation_path,
-    load_conversation,
-    save_conversation,
-    turns_only,
-)
-from .receipts import ReceiptDataError, format_receipts, load_receipts, receipts_summary
-
-# New in Week 8: document search.
-from .corpus import CorpusError, build_chunks
-from .retrieval import Retriever, format_hits
-
-# New in Weeks 8-10: the model decides when to use a tool.
-from .agent import AgentTurn, ChatFn, default_chat, make_tools, run_agent
+from .agent import ChatFn
+from .chatbot import ReceiptChatBot, build_system_prompt  # noqa: F401 - re-exported for tests
+from .conversation_store import CONVERSATIONS_DIR, ConversationFileError
+from .corpus import CorpusError
+from .receipts import ReceiptDataError, receipts_summary
+from .retrieval import format_hits
 
 MAX_INPUT_CHARS = 500
 DEFAULT_SAVE_NAME = "latest"
@@ -65,46 +49,32 @@ class Reply(NamedTuple):
 
 @dataclass
 class Session:
-    """Everything one conversation needs. Built once by new_session()."""
+    """The chatbot plus the terminal's own state (steering)."""
 
-    bot: ChatBot
-    receipts: list[dict]
-    conversations_dir: Path = field(default=CONVERSATIONS_DIR)
+    bot: ReceiptChatBot
     # Steering: was the previous question on topic? Lets a follow-up like
     # "How much was that?" through. Blocked questions set it to False.
     last_was_receipt: bool = False
-    # Week 8: built on first use (see get_retriever), then reused.
-    retriever: Retriever | None = None
-    # Weeks 8-10: which model answers (tests pass a scripted one), and the tool
-    # trace of the last answer, shown by /trace.
-    chat_fn: ChatFn = default_chat
-    last_turn: AgentTurn | None = None
+
+    @property
+    def receipts(self) -> list[dict]:
+        return self.bot.receipts
 
 
 class InvalidInputError(ValueError):
     """The user's input can't be used (empty or too long). The message says why."""
 
 
-# --- Building a session ----------------------------------------------------------
-
-def build_system_prompt(receipts: list[dict]) -> str:
-    """The ReceiptBot profile plus the receipts it answers from."""
-    return build_profile_prompt(receipts_text=format_receipts(receipts))
-
-
 def new_session(
-    receipts: list[dict] | None = None, conversations_dir: Path = CONVERSATIONS_DIR
+    receipts: list[dict] | None = None,
+    conversations_dir: Path = CONVERSATIONS_DIR,
+    chat_fn: ChatFn | None = None,
+    log_dir: Path | None = None,
 ) -> Session:
     """Create a session. Loads receipts from disk unless they are passed in (tests do)."""
-    if receipts is None:
-        receipts = load_receipts()
-    bot = ChatBot(system_prompt=build_system_prompt(receipts))
-    return Session(bot=bot, receipts=receipts, conversations_dir=Path(conversations_dir))
-
-
-def restore_turns(session: Session, turns: list[dict[str, str]]) -> None:
-    """Replace the conversation with saved turns, keeping the current system message."""
-    session.bot.history = session.bot.history[:1] + [dict(t) for t in turns]
+    bot = ReceiptChatBot(receipts, chat_fn=chat_fn, conversations_dir=conversations_dir,
+                         log_dir=log_dir)
+    return Session(bot=bot)
 
 
 # --- Input checks ------------------------------------------------------------------
@@ -137,14 +107,13 @@ def cmd_receipts(session: Session, arg: str) -> Reply:
 
 
 def cmd_history(session: Session, arg: str) -> Reply:
-    history = session.bot.history
     lines = []
-    for i, msg in enumerate(history):
+    for i, msg in enumerate(session.bot.history):
         content = msg["content"]
         if msg["role"] == "system":
             content = content.splitlines()[0] + " ... (profile)"
         lines.append(f"  {i}. [{msg['role']}] {content}")
-    lines.append(f"  ({len(turns_only(history)) // 2} question(s) so far)")
+    lines.append(f"  ({len(session.bot.turns) // 2} question(s) so far)")
     return Reply("\n".join(lines))
 
 
@@ -156,35 +125,21 @@ def cmd_reset(session: Session, arg: str) -> Reply:
 
 def cmd_save(session: Session, arg: str) -> Reply:
     try:
-        path = conversation_path(arg or DEFAULT_SAVE_NAME, session.conversations_dir)
-        save_conversation(session.bot.history, path)
+        path, count = session.bot.save(arg or DEFAULT_SAVE_NAME)
     except ConversationFileError as e:
         return Reply(f"Not saved: {e}")
     except OSError as e:
         return Reply(f"Not saved: could not write the file ({e.strerror}).")
-    turns = len(turns_only(session.bot.history))
-    return Reply(f"Saved {turns} message(s) to conversations/{path.name}.")
+    return Reply(f"Saved {count} message(s) to conversations/{path.name}.")
 
 
 def cmd_load(session: Session, arg: str) -> Reply:
     try:
-        path = conversation_path(arg or DEFAULT_SAVE_NAME, session.conversations_dir)
-        turns = load_conversation(path)
+        path, count = session.bot.load(arg or DEFAULT_SAVE_NAME)
     except ConversationFileError as e:
         # The current conversation is left untouched when a load fails.
         return Reply(f"Not loaded: {e}")
-    restore_turns(session, turns)
-    return Reply(f"Loaded {len(turns)} message(s) from conversations/{path.name}.")
-
-
-def get_retriever(session: Session) -> Retriever:
-    """The session's search index, built the first time it is needed.
-
-    Raises CorpusError if the documents can't be read.
-    """
-    if session.retriever is None:
-        session.retriever = Retriever(build_chunks(session.receipts))
-    return session.retriever
+    return Reply(f"Loaded {count} message(s) from conversations/{path.name}.")
 
 
 def cmd_search(session: Session, arg: str) -> Reply:
@@ -192,17 +147,35 @@ def cmd_search(session: Session, arg: str) -> Reply:
     if not arg:
         return Reply("Usage: /search [question], for example: /search how long to keep receipts")
     try:
-        retriever = get_retriever(session)
+        return Reply(format_hits(session.bot.search(arg)))
     except CorpusError as e:
         return Reply(f"Search is unavailable: {e}")
-    return Reply(format_hits(retriever.search(arg)))
 
 
 def cmd_trace(session: Session, arg: str) -> Reply:
-    """Show which tools the model used for the last answer, and what they returned."""
-    if session.last_turn is None:
+    """Show which tools the model used for the last answer, and its citations."""
+    answer = session.bot.last_answer
+    if answer is None:
         return Reply("Nothing to trace yet. Ask a question first.")
-    return Reply("Tools used for the last answer:\n" + session.last_turn.trace())
+    if answer.turn is None:
+        return Reply(f"The last question failed before any tool ran: {answer.error}")
+    lines = ["Tools used for the last answer:", answer.turn.trace()]
+    if answer.citations:
+        lines.append("Citations: " + ", ".join(c.source_id for c in answer.citations))
+    if answer.removed_citations:
+        lines.append("Removed (never retrieved): " + ", ".join(answer.removed_citations))
+    return Reply("\n".join(lines))
+
+
+def cmd_log(session: Session, arg: str) -> Reply:
+    """Where this session's conversation log is, and how many questions it holds."""
+    log = session.bot.log
+    if log.failed:
+        return Reply(f"Logging failed: {log.failed}")
+    count = len(log.records())
+    if count == 0:
+        return Reply(f"Nothing logged yet. Questions will be logged to {log.path}")
+    return Reply(f"{count} question(s) logged to {log.path}")
 
 
 def cmd_exit(session: Session, arg: str) -> Reply:
@@ -220,8 +193,9 @@ COMMANDS: dict[str, Command] = {
     "/help": Command("show this list of commands", cmd_help),
     "/receipts": Command("list the receipts ReceiptBot can see", cmd_receipts),
     "/search": Command("search receipts and guides, with sources: /search [question]", cmd_search),
-    "/trace": Command("show which tools the bot used for its last answer", cmd_trace),
+    "/trace": Command("show which tools and sources the bot used for its last answer", cmd_trace),
     "/history": Command("print the conversation history the model sees", cmd_history),
+    "/log": Command("show where this conversation is being logged", cmd_log),
     "/save": Command("save the conversation: /save [name] (default: latest)", cmd_save),
     "/load": Command("load a saved conversation: /load [name] (default: latest)", cmd_load),
     "/reset": Command("clear the history and start a new conversation", cmd_reset),
@@ -237,6 +211,8 @@ GENERAL_RECEIPT_WORDS = frozenset({
     "buy", "bought", "receipt", "receipts", "tax", "paid", "purchase", "purchases",
     # Added after review: real receipt questions that were being blocked.
     "pay", "item", "items", "store", "stores", "shop", "shopped",
+    # Final submission: budget questions for budget_check.
+    "budget", "budgets", "category", "categories", "limit", "limits",
 })
 
 # Words that refer back to the previous question ("How much was that?").
@@ -321,7 +297,7 @@ def guides_can_answer(session: Session, text: str) -> bool:
     Reuses the Week 8 coverage threshold, so "capital of France" still finds nothing.
     """
     try:
-        return bool(get_retriever(session).search(text, k=1))
+        return bool(session.bot.search(text, k=1))
     except CorpusError:
         return False
 
@@ -351,43 +327,9 @@ def steering_message(receipts: list[dict]) -> str:
 
 # --- Routing ---------------------------------------------------------------------
 
-def model_error_message(error: Exception) -> str:
-    """A plain-language explanation for a failed model call (nothing is saved to history)."""
-    if isinstance(error, ModuleNotFoundError) and error.name == "openai":
-        return (
-            "Can't reach the model: this Python doesn't have the 'openai' package. "
-            r"Start the bot with .venv\Scripts\python -m ProjectMain.receipt_bot "
-            "(see ProjectMain/USER_MANUAL.md)."
-        )
-    status = getattr(error, "status_code", None)
-    if status == 401:
-        return (
-            "Can't reach the model: the API key was rejected (401). Check OPENAI_API_KEY "
-            "and, for an OpenRouter key, OPENAI_BASE_URL in .env (see ProjectMain/USER_MANUAL.md)."
-        )
-    detail = f" ({status})" if status else ""
-    return (
-        f"Can't reach the model{detail}: {type(error).__name__}: {error}. "
-        "Your question was not saved; please try again."
-    )
-
-
 def ask(session: Session, question: str) -> Reply:
-    """Answer with the agent loop; save only the question and final answer to history.
-
-    Tool calls stay out of history (they are in session.last_turn for /trace), so
-    /save, /load and /history work exactly as before.
-    """
-    system_prompt = session.bot.history[0]["content"]
-    tools = make_tools(lambda: get_retriever(session))
-    try:
-        turn = run_agent(question, system_prompt, session.bot.history[1:], tools, session.chat_fn)
-    except Exception as e:  # noqa: BLE001 - any model failure: explain, keep the bot running
-        return Reply(model_error_message(e))
-    session.last_turn = turn
-    session.bot.add_turn("user", question)
-    session.bot.add_turn("assistant", turn.answer)
-    return Reply(turn.answer)
+    """Answer with ReceiptChatBot: agent loop, checked citations, logged."""
+    return Reply(session.bot.ask(question).text)
 
 
 def handle_input(session: Session, raw: str) -> Reply:

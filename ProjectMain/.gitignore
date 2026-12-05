@@ -1,2 +1,4 @@
 # Saved conversations can contain personal questions; keep them out of Git.
 conversations/
+# Conversation logs hold every question asked; keep them out of Git too.
+logs/
