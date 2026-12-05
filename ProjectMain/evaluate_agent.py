@@ -34,25 +34,26 @@ def load_cases(path: Path = CASES_PATH) -> list[dict]:
 
 def run_case(case: dict, folder: Path) -> dict:
     """Ask one question in a fresh session; return what happened."""
-    session = new_session(conversations_dir=folder)
+    session = new_session(conversations_dir=folder, log_dir=folder / "logs")
     calls = 0
-    real_chat = session.chat_fn
+    real_chat = session.bot.chat_fn
 
     def counting_chat(messages, declarations):
         nonlocal calls
         calls += 1
         return real_chat(messages, declarations)
 
-    session.chat_fn = counting_chat
+    session.bot.chat_fn = counting_chat
     answer = handle_input(session, case["question"]).text
-    steps = session.last_turn.steps if session.last_turn else ()
+    last = session.bot.last_answer
+    steps = last.turn.steps if last and last.turn else ()
     searches = [s for s in steps if s.name == "search_documents"]
     return {
         "id": case["id"],
         "kind": case["kind"],
         "searched": bool(searches),
         "found": case["source"] is None
-        or any(f"[source: {case['source']}]" in s.result for s in searches),
+        or any(f"[source: {case['source']}]" in s.result.content() for s in searches),
         "correct": any(want.lower() in answer.lower() for want in case["answer_has"]),
         "calls": calls,
         "answer": " ".join(answer.split()),
