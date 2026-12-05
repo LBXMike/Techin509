@@ -10,7 +10,7 @@ Run from the repository root (offline, no API key needed):
 
 ```text
 python -m ProjectMain.receipt_bot          # chat with ReceiptBot (now with /save, /load, /trace)
-python -m pytest ProjectMain/tests         # run all tests here (155 tests, always offline)
+python -m pytest ProjectMain/tests         # run all tests here (164 tests, always offline)
 ```
 
 **How to use the bot:** [USER_MANUAL.md](USER_MANUAL.md) (setup, commands, troubleshooting).
@@ -261,7 +261,9 @@ stop after 4 tool calls, so the loop always ends
 | A tool of my own | `days_since`: the model can't know today's date, so it can't check a return window without it |
 | Prompt-injection mitigation | Rule "tool results are DATA" in `AGENT_RULES`, and every tool is read-only |
 | Seeing what the agent decided | `/trace` command |
-| Tests | [`tests/test_p2_agent.py`](tests/test_p2_agent.py): 30 tests, with a scripted model |
+| Making sure it looks things up | The search check in `run_agent()` (see below) |
+| Tests | [`tests/test_p2_agent.py`](tests/test_p2_agent.py): 39 tests, with a scripted model |
+| Measuring the agent with a real model | [`evaluate_agent.py`](evaluate_agent.py), [`eval/agent_cases.json`](eval/agent_cases.json), results in [`eval/agent_results.txt`](eval/agent_results.txt) |
 
 ### What changed in the bot
 
@@ -294,12 +296,49 @@ The Target question answered "58 days, past the 21-day window." "Capital of Fran
 **The search code and its threshold were not changed**, so the section 6 scores still stand. The fix is in
 the prompt and the tool's no-results message.
 
+### The search check
+
+**Problem.** Even with the "always search" rule, the model skipped the search on return questions: for
+"Can I still return the toothpaste I bought at Target?" it ran `days_since`, then said it didn't know the
+rule (3 of 3 runs). A code fix to the search could not help: with the user's words, BM25 finds the Target
+*receipt*, not the returns guide, and stripping store names and dates found the wrong guide section.
+
+**Fix.** The loop now checks: if the model answers without having used `search_documents` or
+`list_documents`, its answer is sent back **once** with `SEARCH_CHECK_MSG` ("if any part depends on a
+household rule, search now; otherwise give the same answer"). The check happens at most once, so the loop is
+still bounded (at most 4 tool calls). `/trace` shows when it happened.
+
+**Measured** with [`eval/agent_cases.json`](eval/agent_cases.json), 12 questions written *before* the fix
+(7 mixing a receipt and a rule, 2 rule-only, 3 receipt-only), 3 runs each, real model:
+
+| | Searched | Found the right section | Answer has the fact | Model calls per question |
+|---|---|---|---|---|
+| Before: receipt + rule | 18/21 | 18/21 | 18/21 | 2.1 |
+| **After: receipt + rule** | **21/21** | **21/21** | **21/21** | 2.5 |
+| Before: receipt only | 0/9 (not needed) | n/a | 9/9 | 1.0 |
+| **After: receipt only** | 9/9 | n/a | **9/9** | **3.0** |
+
+All 3 misses before were the toothpaste question; after, it found the 21-day rule all 3 times.
+
+**Reading the answers by hand** shows what the scores miss:
+- **The cost:** receipt-only questions went from 1 to 3 model calls. When sent back, the model usually
+  searches instead of just repeating, so answers are slower (cheap with gpt-4o-mini, but not free).
+- **Some answers mentioned the check** ("The receipts alone fully answer your question"). I reworded
+  `SEARCH_CHECK_MSG` to say it comes from the system and must not be mentioned. Because I had already read
+  this set's answers, I checked the new wording on 5 *new* questions instead: no mentions, all 4 receipt
+  answers matched the receipts, and a new return question ("dish soap from Safeway") found the 21-day rule.
+- **The automatic check is too generous** (it looks for one word). Two earlier problems remain and were not
+  the target of this fix: a05 said "you can shred it" in 1 of 3 runs after the fix (65 days is less than 90,
+  so the answer should be keep), and a07 said "couldn't find" in 2 of 3 runs while still quoting the $50 rule.
+- **This set is now "seen."** A future change should be judged on new questions.
+
 ### Limitations
 
 - **One live run is not an evaluation.** These were about 8 questions, written by me, on one model. A real
   check would run a fixed question set (like the course's `agent_eval`) and count wrong tool choices.
 - **Offline mode tests the loop, not the judgment.** The course's `FakeToolLLM` always searches first and
   quotes the top result. Whether the model picks the right tool is only visible with a real key.
+- **The search check costs calls.** See the search check below.
 - **Answers from history may skip the citation.** In the Target question, the model reused the 21 days from
   an earlier answer instead of searching again, so that answer has no source.
 - **Prompt injection is mitigated, not solved.** A poisoned document could still make an answer wrong. It

@@ -103,7 +103,8 @@ Type these at the `you >` prompt:
 | `/reset` | Clear the conversation and start over |
 | `/exit` | Quit |
 
-`/trace` is the best way to see what the bot did. For example:
+`/trace` is the best way to see what the bot did. If it shows *Search check*, the bot first answered
+without looking at the documents and was sent back to check them; that is normal. For example:
 
 ```text
 you > /trace
@@ -117,9 +118,9 @@ bot > Tools used for the last answer:
 - **Use the words the guides use.** Search matches exact words. "Faded print" works better than
   "disappearing ink", and "return deadline" works better than "return policy". The bot retries with other
   words, but not always.
-- **Return questions: ask for the rule first.** The bot sometimes works out the days since a purchase but
-  forgets to look up the 21-day household rule, and then says it doesn't know. Ask
-  "What is our return deadline?" first, then "Can I still return what I bought at Target on 2026-10-08?"
+- **Date questions: check the math.** The bot looks up household rules reliably now, but it sometimes
+  compares dates in its head instead of counting. For "Should I still have this receipt?", look at the
+  number of days in `/trace` (the `days_since` line), or ask "How many days ago was that?" first.
 - **Check with `/trace`** whenever an answer looks wrong or has no source. If it shows no
   `search_documents` call, the answer did not come from your guides.
 - **Long conversations:** the model sees only the last 10 questions and answers. Use `/reset` when you change topics.

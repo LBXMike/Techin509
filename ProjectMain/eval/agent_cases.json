@@ -1,0 +1,29 @@
+{
+  "_note": "Agent test set, written 2026-12-05 BEFORE the search-check fix and run on the code before and after it. `source`: a chunk id that some search_documents call must return (null = no search needed, the receipts in the prompt answer it). `answer_has`: the answer must contain at least one of these (case-insensitive). Today's date for these cases is 2026-12-05.",
+  "cases": [
+    {"id": "a01", "kind": "receipt+rule", "question": "Can I still return the toothpaste I bought at Target?",
+     "source": "returns_refunds.md#deadline-we-set-ourselves", "answer_has": ["21"]},
+    {"id": "a02", "kind": "receipt+rule", "question": "I opened the shampoo I got at Target and I don't like it. Can I take it back?",
+     "source": "returns_refunds.md#opened-or-used-products", "answer_has": ["defect"]},
+    {"id": "a03", "kind": "receipt+rule", "question": "The milk from Safeway smelled bad when I first opened it. What should I do?",
+     "source": "returns_refunds.md#spoiled-food", "answer_has": ["two days", "2 days"]},
+    {"id": "a04", "kind": "receipt+rule", "question": "How long can the chicken I bought at Safeway stay in the fridge?",
+     "source": "food_storage.md#raw-poultry", "answer_has": ["two days", "2 days"]},
+    {"id": "a05", "kind": "receipt+rule", "question": "Should I still have my Walmart receipt from 2026-10-01, or can I shred it?",
+     "source": "receipt_filing.md#how-long-to-keep-them", "answer_has": ["90"]},
+    {"id": "a06", "kind": "receipt+rule", "question": "Which budget category does the laundry detergent from Target go in, and what is its monthly limit?",
+     "source": "budget_categories.md#household-supplies", "answer_has": ["85"]},
+    {"id": "a07", "kind": "receipt+rule", "question": "Did buying the spiral notebook at Target need both adults to agree?",
+     "source": "budget_categories.md#school-and-office", "answer_has": ["50"]},
+    {"id": "a08", "kind": "rule", "question": "Where should I put a paper receipt after I get home from the store?",
+     "source": "receipt_filing.md#where-receipts-go", "answer_has": ["blue folder"]},
+    {"id": "a09", "kind": "rule", "question": "How many reusable bags should be in the car?",
+     "source": "shopping_routine.md#bags", "answer_has": ["six", "6"]},
+    {"id": "a10", "kind": "receipt", "question": "What was my total at Safeway?",
+     "source": null, "answer_has": ["29.88"]},
+    {"id": "a11", "kind": "receipt", "question": "What fruit did I buy at Walmart?",
+     "source": null, "answer_has": ["banana"]},
+    {"id": "a12", "kind": "receipt", "question": "Did I pay with cash or card at Safeway?",
+     "source": null, "answer_has": ["cash"]}
+  ]
+}

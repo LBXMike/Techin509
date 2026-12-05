@@ -9,6 +9,7 @@ from datetime import date
 import pytest
 
 from ProjectMain.agent import (
+    SEARCH_CHECK_MSG,
     AGENT_RULES,
     MAX_HISTORY_MESSAGES,
     MAX_RESULT_CHARS,
@@ -73,9 +74,11 @@ def last_tool_result(messages):
 # --- The loop ------------------------------------------------------------------
 
 def test_model_can_answer_without_a_tool(tools):
-    turn = run_agent("Hi", "SYSTEM", [], tools, Scripted(text("Hello!")))
+    # The search check asks once; the model keeps its answer.
+    model = Scripted(text("Hello!"), text("Hello!"))
+    turn = run_agent("Hi", "SYSTEM", [], tools, model)
     assert turn.answer == "Hello!"
-    assert turn.steps == () and not turn.hit_cap
+    assert turn.steps == () and not turn.hit_cap and turn.checked
 
 
 def test_tool_result_is_sent_back_and_model_answers_from_it(tools):
@@ -111,7 +114,7 @@ def test_model_can_use_two_tools_in_one_question(tools):
 def test_history_and_rules_are_sent_to_the_model(tools):
     history = [{"role": "user", "content": "My name is Mike."},
                {"role": "assistant", "content": "Hi Mike."}]
-    model = Scripted(text("ok"))
+    model = Scripted(text("ok"), text("ok"))
     run_agent("What's my name?", "PROFILE", history, tools, model)
     sent = model.calls[0]
     assert sent[0]["role"] == "system"
@@ -171,7 +174,8 @@ def test_long_tool_results_are_cut():
 
 
 def test_error_lets_the_loop_continue(tools):
-    model = Scripted(tool_use("no_such_tool", {}), text("Sorry, I can't do that."))
+    model = Scripted(tool_use("no_such_tool", {}), text("Sorry, I can't do that."),
+                     text("Sorry, I can't do that."))
     turn = run_agent("Delete everything", "SYSTEM", [], tools, model)
     assert turn.answer == "Sorry, I can't do that."
     assert turn.steps[0].result.startswith("Error: unknown tool")
@@ -254,7 +258,7 @@ def test_trace_shows_the_tools_used(session):
 
 
 def test_trace_when_no_tool_was_used(session):
-    session.chat_fn = Scripted(text("Total was $20.11."))
+    session.chat_fn = Scripted(text("Total was $20.11."), text("Total was $20.11."))
     handle_input(session, "What was my total at Walmart?")
     assert "No tools were used" in handle_input(session, "/trace").text
 
@@ -286,3 +290,47 @@ def test_model_failure_gives_a_message_not_a_crash(session, error, expected):
     reply = handle_input(session, "How much was the milk at Walmart?")
     assert expected in reply.text and reply.keep_running
     assert len(session.bot.history) == 1  # the failed question was not saved
+
+
+# --- The search check --------------------------------------------------------------
+
+def test_answer_without_search_is_sent_back_once(tools):
+    # The live failure: days_since only, then "I don't know the return rule".
+    model = Scripted(
+        tool_use("days_since", {"day": "2026-10-08"}, "t1"),
+        text("It's been 58 days; I don't know your return rule."),
+        tool_use("search_documents", {"query": "return deadline"}, "t2"),
+        text("No: 58 days is past the 21-day deadline [source: returns_refunds.md#...]."),
+    )
+    turn = run_agent("Can I still return the toothpaste?", "SYSTEM", [], tools, model)
+    assert "21-day" in turn.answer and turn.checked
+    assert [s.name for s in turn.steps] == ["days_since", "search_documents"]
+    assert model.calls[2][-1] == {"role": "user", "content": SEARCH_CHECK_MSG}
+
+
+def test_search_check_happens_only_once(tools):
+    model = Scripted(text("Total was $29.88."), text("Total was $29.88."))
+    turn = run_agent("What was my total at Safeway?", "SYSTEM", [], tools, model)
+    assert turn.answer == "Total was $29.88." and len(model.calls) == 2
+
+
+@pytest.mark.parametrize("first_tool, args", [
+    ("search_documents", {"query": "bags"}),
+    ("list_documents", {}),
+])
+def test_no_search_check_after_the_documents_were_consulted(tools, first_tool, args):
+    model = Scripted(tool_use(first_tool, args), text("Done."))
+    turn = run_agent("Question", "SYSTEM", [], tools, model)
+    assert turn.answer == "Done." and not turn.checked and len(model.calls) == 2
+
+
+def test_cap_still_holds_with_the_search_check(tools):
+    model = Scripted(text("first"), *[tool_use("days_since", {"day": "2026-10-08"})] * 10)
+    turn = run_agent("Loop", "SYSTEM", [], tools, model)
+    assert turn.hit_cap and len(turn.steps) == MAX_STEPS and len(model.calls) == MAX_STEPS + 1
+
+
+def test_trace_mentions_the_search_check(session):
+    session.chat_fn = Scripted(text("$29.88"), text("$29.88"))
+    handle_input(session, "What was my total at Safeway?")
+    assert "Search check" in handle_input(session, "/trace").text

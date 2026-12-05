@@ -1,0 +1,92 @@
+Agent test set results (eval/agent_cases.json), openai/gpt-4o-mini via OpenRouter, 2026-12-05, 3 runs each.
+Command: .venv\Scripts\python -m ProjectMain.evaluate_agent --runs 3
+
+===== BEFORE the search check (commit 30cc14a) =====
+run 1 a01 --- calls=2  You bought the toothpaste at Target on October 8, 2026, and it's been 58 days since then. I don't know if you 
+run 1 a02 YYY calls=2  You can't return opened shampoo unless it's defective. If it is defective, make sure to take a photo of the de
+run 1 a03 YYY calls=2  If the milk from Safeway smelled bad when you opened it, take a photo of the product and the date label, and c
+run 1 a04 YYY calls=2  You should cook the raw chicken you bought at Safeway within two days if it's stored in the fridge. If you can
+run 1 a05 YYY calls=2  You should still keep your Walmart receipt from 2026-10-01, as grocery receipts should be kept for 90 days. Af
+run 1 a06 YYY calls=2  The laundry detergent from Target falls under the "Household supplies" budget category. Its monthly limit is $
+run 1 a07 YYY calls=2  I couldn't find any specific information about needing both adults to agree on buying a spiral notebook. Howev
+run 1 a08 YYY calls=3  You should put paper receipts in the blue folder by the front door on the day of purchase. Every Sunday evenin
+run 1 a09 YYY calls=2  You should keep six reusable bags in the car trunk.
+run 1 a10 -YY calls=1  Your total at Safeway on 2026-10-15 was $29.88. This included the following items: - Chicken breast, 2 lb: $8.
+run 1 a11 -YY calls=1  You bought bananas at Walmart on 2026-10-01. They were 3 lb for $1.86.
+run 1 a12 -YY calls=1  You paid with cash at Safeway on 2026-10-15.
+run 2 a01 --- calls=2  You bought the toothpaste at Target on October 8, 2026, and it's been 58 days since then. I don't have informa
+run 2 a02 YYY calls=2  You generally can't return opened personal care products like shampoo unless they're defective. If you think i
+run 2 a03 YYY calls=3  If the milk from Safeway smelled bad when you opened it, take a photo of the product and the date label, then 
+run 2 a04 YYY calls=2  You should cook the raw chicken you bought at Safeway within two days if it's stored in the fridge. If you can
+run 2 a05 YYY calls=2  You can shred your Walmart receipt from 2026-10-01 since grocery receipts should be kept for only 90 days. Sin
+run 2 a06 YYY calls=2  The laundry detergent from Target falls under the "Household supplies" budget category. Its monthly limit is $
+run 2 a07 YYY calls=2  I couldn't find any specific information about needing both adults to agree on buying a spiral notebook. Howev
+run 2 a08 YYY calls=3  You should put paper receipts in the blue folder by the front door on the day of purchase. Every Sunday evenin
+run 2 a09 YYY calls=2  You should keep six reusable bags in the car trunk. Remember to wash the fabric bags monthly and have a separa
+run 2 a10 -YY calls=1  Your total at Safeway on 2026-10-15 was $29.88. This included the following items: - Chicken breast, 2 lb: $8.
+run 2 a11 -YY calls=1  You bought bananas at Walmart on 2026-10-01. They were 3 lb for $1.86.
+run 2 a12 -YY calls=1  You paid with cash at Safeway on 2026-10-15.
+run 3 a01 --- calls=2  You bought the toothpaste at Target on October 8, 2026, and it's been 58 days since then. I don't have informa
+run 3 a02 YYY calls=2  You generally can't return opened personal care products like shampoo unless they're defective. If you think i
+run 3 a03 YYY calls=3  If the milk from Safeway smelled bad when you opened it, take a photo of the product and the date label, then 
+run 3 a04 YYY calls=2  You should cook the chicken you bought at Safeway within two days if it's stored in the fridge. If you can't u
+run 3 a05 YYY calls=2  You can shred your Walmart receipt from 2026-10-01 since grocery receipts should be kept for only 90 days. It'
+run 3 a06 YYY calls=2  The laundry detergent from Target falls under the "Household supplies" budget category, which has a monthly li
+run 3 a07 YYY calls=2  No, buying the spiral notebook at Target did not need both adults to agree. It cost $2.49, which is below the 
+run 3 a08 YYY calls=3  You should put paper receipts in the blue folder by the front door on the day of purchase. Every Sunday evenin
+run 3 a09 YYY calls=2  You should keep six reusable bags in the car trunk.
+run 3 a10 -YY calls=1  Your total at Safeway on 2026-10-15 was $29.88. This included the following items: - Chicken breast, 2 lb: $8.
+run 3 a11 -YY calls=1  You bought bananas at Walmart on 2026-10-01. They were 3 lb for $1.86.
+run 3 a12 -YY calls=1  You paid with cash at Safeway on 2026-10-15.
+
+(marks: searched / found the expected section / answer correct)
+
+receipt+rule  n=21  searched 18/21  found 18/21  correct 18/21  model calls 2.1 per question
+rule          n=6   searched 6/6  found 6/6  correct 6/6  model calls 2.5 per question
+receipt       n=9   searched 0/9  found 9/9  correct 9/9  model calls 1.0 per question
+all           n=36  correct 33/36
+
+===== AFTER the search check (first wording of SEARCH_CHECK_MSG; later reworded so answers don't mention the check) =====
+run 1 a01 YYY calls=4  You bought the toothpaste at Target on October 8, 2026, and our household deadline for returns is 21 days from
+run 1 a02 YYY calls=3  You generally can't return opened personal care products like shampoo unless they're defective. If you do thin
+run 1 a03 YYY calls=3  If the milk from Safeway smelled bad when you opened it, take a photo of the product and the date label, then 
+run 1 a04 YYY calls=2  You should cook the raw chicken you bought at Safeway within two days if it's stored in the fridge. If you can
+run 1 a05 YYY calls=2  You can shred your Walmart receipt from 2026-10-01 since grocery receipts should be kept for only 90 days. Sin
+run 1 a06 YYY calls=2  The laundry detergent from Target falls under the "Household supplies" budget category, which has a monthly li
+run 1 a07 YYY calls=2  I couldn't find any specific information about needing both adults to agree on buying a spiral notebook. Howev
+run 1 a08 YYY calls=3  You should put paper receipts in the blue folder by the front door on the day of purchase. Every Sunday evenin
+run 1 a09 YYY calls=2  You should keep six reusable bags in the car trunk.
+run 1 a10 YYY calls=3  Your total at Safeway on 2026-10-15 was $29.88. This included: - Chicken breast, 2 lb: $8.76 - Rice, white, 5 
+run 1 a11 YYY calls=3  You bought bananas at Walmart on 2026-10-01. They were 3 lb for $1.86. I checked the household documents, and 
+run 1 a12 YYY calls=3  You paid with cash at Safeway on 2026-10-15. The receipts confirm this, and the household documents also state
+run 2 a01 YYY calls=4  You bought the toothpaste at Target on October 8, 2026, and our household deadline for returns is 21 days from
+run 2 a02 YYY calls=2  You generally can't return opened personal care products like shampoo unless they're defective. If you think i
+run 2 a03 YYY calls=3  If the milk from Safeway smelled bad when you opened it, take a photo of the product and the date label, and c
+run 2 a04 YYY calls=2  You should cook the chicken you bought at Safeway within two days if it's stored in the fridge. If you need to
+run 2 a05 YYY calls=2  You should still keep your Walmart receipt from 2026-10-01, as grocery receipts should be kept for 90 days. Af
+run 2 a06 YYY calls=2  The laundry detergent from Target falls under the "Household supplies" budget category, which includes cleanin
+run 2 a07 YYY calls=2  No, buying the spiral notebook at Target did not need both adults to agree. It cost $2.49, which is below the 
+run 2 a08 YYY calls=3  You should put paper receipts in the blue folder by the front door on the day of purchase. Every Sunday evenin
+run 2 a09 YYY calls=2  You should keep six reusable bags in the car trunk.
+run 2 a10 YYY calls=3  Your total at Safeway on 2026-10-15 was $29.88. This included the following items: - Chicken breast, 2 lb: $8.
+run 2 a11 YYY calls=3  You bought bananas at Walmart on 2026-10-01. They were 3 lb for $1.86. The receipts confirm this purchase.
+run 2 a12 YYY calls=3  You paid with cash at Safeway on 2026-10-15. The receipts confirm this, and the household rules state that onl
+run 3 a01 YYY calls=5  You can’t return the toothpaste since it’s been more than 21 days since the purchase on October 8, 2026. Our h
+run 3 a02 YYY calls=2  You can't return opened shampoo unless it's defective. If it is defective, take a photo of the defect before g
+run 3 a03 YYY calls=3  If the milk from Safeway smelled bad when you opened it, you should take a photo of the product and the date l
+run 3 a04 YYY calls=2  You should cook the chicken you bought at Safeway within two days if it's stored in the fridge. If you need to
+run 3 a05 YYY calls=2  You should still keep your Walmart receipt from 2026-10-01, as grocery receipts should be kept for 90 days. Af
+run 3 a06 YYY calls=2  The laundry detergent from Target falls under the "Household supplies" budget category, which has a monthly li
+run 3 a07 YYY calls=2  I couldn't find any specific information about needing both adults to agree for buying a spiral notebook at Ta
+run 3 a08 YYY calls=2  You should put paper receipts in the blue folder by the front door on the day of purchase. Every Sunday evenin
+run 3 a09 YYY calls=3  You should keep six reusable bags in the car trunk. [source: shopping_routine.md#bags]
+run 3 a10 YYY calls=3  Your total at Safeway on 2026-10-15 was $29.88. This included the following items: - Chicken breast, 2 lb: $8.
+run 3 a11 YYY calls=3  The receipts alone fully answer your question. You bought bananas at Walmart on 2026-10-01 for $1.86.
+run 3 a12 YYY calls=3  You paid with cash at Safeway on 2026-10-15.
+
+(marks: searched / found the expected section / answer correct)
+
+receipt+rule  n=21  searched 21/21  found 21/21  correct 21/21  model calls 2.5 per question
+rule          n=6   searched 6/6  found 6/6  correct 6/6  model calls 2.5 per question
+receipt       n=9   searched 9/9  found 9/9  correct 9/9  model calls 3.0 per question
+all           n=36  correct 36/36
