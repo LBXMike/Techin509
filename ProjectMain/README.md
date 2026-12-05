@@ -126,6 +126,23 @@ either model ran on them, 2 runs per model; full output in [`agent_results_compa
   3 to 5 weeks). It sometimes repeated the hidden search-check message to the user ("I don't need to search the
   household documents..."), and twice sent `budget_check` an argument it doesn't have; the typed schema
   rejected it, as designed, but the model gave up instead of retrying.
+**Does a bigger local model close the gap?** `qwen2.5:7b` (fits the 8 GB GPU, ran fully on it) against the
+other two, on 12 *more* new questions ([`agent_cases_7b.json`](eval/agent_cases_7b.json), 2 runs each; full output in
+[`agent_results_7b.txt`](eval/agent_results_7b.txt)):
+
+| | Correct (automatic) | Correct (hand-checked) | Cited inline by the model | Seconds per question |
+|---|---|---|---|---|
+| `gpt-4o-mini` | 24/24 | **24/24** | 9/24 | **2.7** |
+| `qwen2.5:7b` (local) | 19/24 | **17/24** | 14/24 | 11.5 |
+| `qwen2.5:3b` (local) | 16/24 | **14/24** | 5/24 | 8.8 |
+
+The hand check matters: "Is my Target receipt from 2026-10-08 still within our return deadline?" was answered
+"it is within" in **all four** local-model runs (it is 58 days old; the deadline is 21). Neither local model
+called `days_since`, and the automatic check passed the answer because it contains "21". `gpt-4o-mini` counted
+the days and said no, both times. **Verdict:** 7B is better than 3B (more correct, cites far more often) but
+still well behind `gpt-4o-mini`, 4× slower, and confidently wrong on a yes/no rule question, so the 7B model
+was removed again. `qwen2.5:3b` stays as the small offline option.
+
 - **What held up with the weaker model:** no crashes, no failed calls, and no made-up source got through.
   The safety parts (typed tool inputs, read-only tools, the citation check) don't depend on the model being
   good. Answer quality does.

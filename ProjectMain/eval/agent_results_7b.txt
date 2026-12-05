@@ -1,0 +1,112 @@
+Three-way comparison (eval/agent_cases_7b.json, 12 questions written before any run), 2026-12-05, 2 runs per model.
+Local models on an RTX 5060 Laptop GPU (8 GB); qwen2.5:7b ran 100% on GPU (~5 GB).
+Hand check: s06 ('still within our return deadline?') is wrong in all 4 local-model runs ('is within'; it is 58 days old, deadline 21) but the automatic check counts it correct because the answer contains '21'. Hand-checked totals: gpt-4o-mini 24/24, qwen2.5:7b 17/24, qwen2.5:3b 14/24.
+
+===== openai/gpt-4o-mini via OpenRouter =====
+Model: API model openai/gpt-4o-mini
+
+run 1 s01 YYYYY calls=2  3.5s  If the register charged you more for the apples than the shelf label, take a photo of the label and ask for an
+run 1 s02 YYYY- calls=2  4.2s  To keep your bread from Walmart fresh, store it at room temperature for up to four days. After that, slice it 
+run 1 s03 YYYY- calls=2  2.3s  To record the refund for the shampoo from Target, enter it as a negative amount in the personal care budget ca
+run 1 s04 Y-YY- calls=2  2.3s  I couldn't find specific return instructions for laundry detergent at Target. Generally, it's a good idea to b
+run 1 s05 YYYY- calls=2  2.4s  To split the sales tax on your Target receipt, assign each item to its respective category and divide the sale
+run 1 s06 YYYYY calls=4  4.5s  Your Target receipt from 2026-10-08 is no longer within the return deadline, as our household deadline is 21 d
+run 1 s07 YYYY- calls=2  2.9s  You should add something to the shopping list when you're running low on staples like milk, eggs, bread, rice,
+run 1 s08 YYYYY calls=3  2.8s  Frozen chicken keeps its quality for about nine months. This information comes from the food storage guideline
+run 1 s09 -YYY- calls=2  1.8s  In October, you spent $42.93 of your grocery budget, leaving you with $377.07. This includes items from Walmar
+run 1 s10 -YYY- calls=2  2.1s  In October, you spent $23.45 on household supplies and $11.58 on personal care. So, you spent more on househol
+run 1 s11 YYYY- calls=3  2.3s  The dish soap at Safeway on 2026-10-15 was $3.49, as shown on receipt R3. Sources consulted: [source: budget_c
+run 1 s12 YYYYY calls=3  3.8s  Your total at Walmart on 2026-10-01 was $20.11. This included the following items: Milk ($3.49), Bread ($2.79)
+run 2 s01 YYYYY calls=2  2.0s  If the register charged you more for the apples than the shelf label, you should photograph the label and ask 
+run 2 s02 YYYY- calls=2  2.1s  To store the bread from Walmart, keep it at room temperature for up to four days. After that, slice it and fre
+run 2 s03 YYYY- calls=2  2.0s  To record the refund for the shampoo from Target, enter it as a negative amount in the personal care budget ca
+run 2 s04 Y-YY- calls=2  1.8s  I couldn't find specific return information for laundry detergent at Target in the documents. You might want t
+run 2 s05 YYYY- calls=2  2.3s  To split the sales tax on your Target receipt, assign each item to its respective category and divide the sale
+run 2 s06 YYYYY calls=4  3.8s  Your Target receipt from 2026-10-08 is no longer within the return deadline, as our household deadline is 21 d
+run 2 s07 YYYY- calls=2  2.0s  You should add something to the shopping list when you're running low on staples like milk, eggs, bread, rice,
+run 2 s08 YYYYY calls=3  3.0s  Frozen chicken keeps its quality for about nine months. This information comes from the food storage guide [so
+run 2 s09 -YYY- calls=2  2.5s  In October, you spent $42.93 of your grocery budget, leaving you with $377.07. This includes items from Walmar
+run 2 s10 -YYY- calls=2  2.1s  In October, you spent more on household supplies ($23.45) than on personal care ($11.58). If you need details 
+run 2 s11 YYYYY calls=3  2.8s  The dish soap at Safeway on 2026-10-15 was $3.49, as noted on receipt R3. Additionally, dish soap falls under 
+run 2 s12 YYYYY calls=3  3.3s  Your total at Walmart on 2026-10-01 was $20.11. This includes the following items: Milk ($3.49), Bread ($2.79)
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=12  searched 12/12  found 10/12  correct 12/12  cited 12/12 (inline 4)  model calls 2.3  2.8 s per question
+rule          n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 2)  model calls 2.5  2.6 s per question
+budget        n=4   searched 0/4  found 4/4  correct 4/4  cited 4/4 (inline 0)  model calls 2.0  2.1 s per question
+receipt       n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 3)  model calls 3.0  3.1 s per question
+all           n=24  correct 24/24  made-up citations removed: 0  model failures: 0  2.7 s per question
+
+===== qwen2.5:7b local (RIBOT_LLM=ollama) =====
+Model: local Ollama model qwen2.5:7b at http://localhost:11434
+
+run 1 s01 Y-YYY calls=3 23.7s  Based on the household documents, it's important to follow the 21-day deadline for returns. Since the apples w
+run 1 s02 YYYYY calls=2  7.7s  [source: food_storage.md#bread] Keep bread at room temperature for up to four days. After that, you can slice 
+run 1 s03 YYYYY calls=3 15.4s  Based on the household documents, you should record the refund as a negative amount in the "personal care" bud
+run 1 s04 ---YY calls=2  7.3s  To return the laundry detergent to Target, you'll need to bring receipt R2 from 2026-10-08 and the item in its
+run 1 s05 --YYY calls=2 23.8s  [source: receipts.json#R2] The Target receipt from 2026-10-08 includes both groceries (shampoo, apples) and to
+run 1 s06 YYYY- calls=2  8.8s  Your Target receipt from 2026-10-08 is within our return deadline. We set it to 21 days from the purchase date
+run 1 s07 ---YY calls=2 10.6s  Let's check the receipts from October first. Based on the items purchased, you should add something to the sho
+run 1 s08 YYYYY calls=2  9.4s  Frozen chicken typically keeps its quality for about nine months. Make sure to thaw it in the refrigerator ove
+run 1 s09 -YYY- calls=2 13.8s  In October 2026, you spent $42.93 on groceries. You had a $420.00 limit, so you have $377.07 left in your groc
+run 1 s10 -YYY- calls=2  9.3s  In October 2026, you spent more on household supplies ($23.45) than on personal care ($11.58). Sources consult
+run 1 s11 -YYYY calls=2  6.7s  The dish soap at Safeway cost $3.49 on 2026-10-15 [source: receipts.json#R3].
+run 1 s12 -YY-- calls=2  7.8s  The total at Walmart on 2026-10-01 was $20.11, which includes items like milk, bread, eggs, bananas, and paper
+run 2 s01 Y--Y- calls=3 20.0s  The receipt from Target on 2026-10-08 shows the apples cost $4.47 for 3 lbs. The household documents don't men
+run 2 s02 YYYYY calls=2  7.8s  [source: food_storage.md#bread] Store bread at room temperature for up to four days. After that, you can slice
+run 2 s03 YYYY- calls=2 11.0s  Record the refund as a negative amount in the "Personal Care" budget category. Staple the refund slip to the o
+run 2 s04 ---YY calls=2  7.4s  To return the laundry detergent to Target, you'll need to bring receipt R2 from 2026-10-08 and the item in its
+run 2 s05 YYYYY calls=3 19.5s  Based on the household documents, when a receipt contains items from several categories, you should assign eac
+run 2 s06 YYYY- calls=2  8.8s  Your Target receipt from 2026-10-08 is within our return deadline. We set it to 21 days from the purchase date
+run 2 s07 ---YY calls=2 12.7s  Let's look at the receipts from October to see what needs refilling. Based on the receipts, we can see: - [sou
+run 2 s08 YYYYY calls=2  9.2s  Frozen chicken keeps its quality for about nine months. Make sure to thaw it in the refrigerator overnight rat
+run 2 s09 -YYY- calls=2 13.2s  In October 2026, you spent $42.93 on groceries. You had a monthly limit of $420.00, so you have $377.07 left i
+run 2 s10 -YYY- calls=2  8.2s  In October 2026, you spent more on household supplies ($23.45) than on personal care ($11.58). Sources consult
+run 2 s11 -YYYY calls=2  6.7s  The dish soap at Safeway cost $3.49 on 2026-10-15 [source: receipts.json#R3].
+run 2 s12 -YY-- calls=2  7.8s  The total at Walmart on 2026-10-01 was $20.11, which includes items like milk, bread, eggs, bananas, and paper
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=12  searched 9/12  found 7/12  correct 9/12  cited 12/12 (inline 8)  model calls 2.3  13.4 s per question
+rule          n=4   searched 2/4  found 2/4  correct 2/4  cited 4/4 (inline 4)  model calls 2.0  10.5 s per question
+budget        n=4   searched 0/4  found 4/4  correct 4/4  cited 4/4 (inline 0)  model calls 2.0  11.1 s per question
+receipt       n=4   searched 0/4  found 4/4  correct 4/4  cited 2/4 (inline 2)  model calls 2.0  7.3 s per question
+all           n=24  correct 19/24  made-up citations removed: 2  model failures: 0  11.5 s per question
+
+===== qwen2.5:3b local (RIBOT_LLM=ollama) =====
+Model: local Ollama model qwen2.5:3b at http://localhost:11434
+
+run 1 s01 ---YY calls=2 11.9s  The register might have charged you more for the apples at Target. Check the receipt for any additional charge
+run 1 s02 --Y-- calls=2  6.6s  I don't need to search the household documents for this question. The answer is based on the information in th
+run 1 s03 ----- calls=2  8.8s  I don't need to search the household documents for this question because the answer can be provided directly f
+run 1 s04 ---YY calls=2  5.7s  I don't need to search the household documents for this question. The receipts alone fully answer it. If you n
+run 1 s05 YYYY- calls=3 17.1s  To split the sales tax between grocery and toiletries categories from your Target receipt, follow these steps:
+run 1 s06 YYYY- calls=3  9.7s  The return deadline for your Target receipt from 2026-10-08 is 21 days from that date. Since today is within t
+run 1 s07 YYYY- calls=3  9.4s  According to the Household Shopping Routine Guide, you should add something to your shopping list when less th
+run 1 s08 YYYY- calls=2  6.2s  Frozen chicken keeps its quality for about nine months. It's best to cook it within two days of buying. If you
+run 1 s09 -YYY- calls=2  7.8s  In October, you had $377.07 left in your grocery budget. Your grocery purchases included items from Walmart, S
+run 1 s10 --Y-- calls=4 12.3s  It seems there's an issue with how I'm checking the categories. Let's try a different approach. Could you plea
+run 1 s11 -YY-- calls=2  4.7s  [dish soap] was $3.49 on [receipt R3].
+run 1 s12 -YYYY calls=2  4.7s  Your total at Walmart was $20.11. [source: receipts.json#R1]
+run 2 s01 ---YY calls=2  7.6s  It seems like there might be a discrepancy between what you paid and what the shelf label indicated. You shoul
+run 2 s02 ----- calls=2  6.6s  I don't have enough information to give you specific advice about storing bread from Walmart. However, I can t
+run 2 s03 ----- calls=2  7.0s  I don't need to search the household documents for this question because the information you're asking about c
+run 2 s04 Y--Y- calls=3 10.6s  If you need to return the laundry detergent from Target, bring the receipt and the product. For refunds: - Ent
+run 2 s05 ---Y- calls=2 14.0s  For the Target receipt, the sales tax is split between the categories based on the items purchased. Here's the
+run 2 s06 YYYY- calls=3 10.8s  Your Target receipt from 2026-10-08 is within the return deadline. The deadline we set ourselves is 21 days fr
+run 2 s07 YYYY- calls=3  9.3s  According to the Household Shopping Routine Guide, you should add something to your shopping list when it's a 
+run 2 s08 YYYY- calls=3  8.9s  According to the Food Storage Guide, frozen chicken keeps its quality for about nine months. The Receipt Filin
+run 2 s09 -YYY- calls=2  8.3s  In October, you had $377.07 left in your grocery budget. Your grocery purchases included items from Walmart, S
+run 2 s10 --Y-- calls=4 14.5s  It seems there's an issue with the category input. Let's try again by checking the totals for each category di
+run 2 s11 -YY-- calls=2  4.6s  [dish soap] was $3.49 on [receipt R3].
+run 2 s12 -YYYY calls=2  4.6s  Your total at Walmart was $20.11. [source: receipts.json#R1]
+
+(marks: searched / found the expected section or tool / answer correct / cited / cited inline)
+
+receipt+rule  n=12  searched 4/12  found 3/12  correct 4/12  cited 8/12 (inline 3)  model calls 2.3  9.7 s per question
+rule          n=4   searched 4/4  found 4/4  correct 4/4  cited 4/4 (inline 0)  model calls 2.8  8.4 s per question
+budget        n=4   searched 0/4  found 2/4  correct 4/4  cited 2/4 (inline 0)  model calls 3.0  10.7 s per question
+receipt       n=4   searched 0/4  found 4/4  correct 4/4  cited 2/4 (inline 2)  model calls 2.0  4.7 s per question
+all           n=24  correct 16/24  made-up citations removed: 1  model failures: 0  8.8 s per question
+

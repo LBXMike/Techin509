@@ -69,6 +69,11 @@ The local model sometimes skips the search and answers from general knowledge (f
 for 12 weeks"; the guide says 3 to 5), and sometimes gives up on budget questions. Check its answers with
 `/trace`. Models that can't use tools (such as `gemma3:1b`) don't work at all.
 
+A bigger local model, `qwen2.5:7b` (4.7 GB), did better than the 3B (17 of 24 vs 14 of 24 on another new set)
+but still trailed `gpt-4o-mini` (24 of 24) and took about 11.5 seconds per answer. **Both local models said a
+58-day-old receipt was still within the 21-day return deadline.** For date and deadline questions, use the
+online model, or check the `days_since` line in `/trace`.
+
 ## 2. Starting and stopping
 
 From the repository folder (`H-TECHIN509-2026`, the one that contains `ProjectMain`):

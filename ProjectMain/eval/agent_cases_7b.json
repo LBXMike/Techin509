@@ -1,0 +1,29 @@
+{
+  "_note": "Three-way model comparison (gpt-4o-mini, qwen2.5:3b, qwen2.5:7b), written 2026-12-05 BEFORE any model ran on it. None of these questions appear in earlier agent sets. Same fields as those files. Today is 2026-12-05.",
+  "cases": [
+    {"id": "s01", "kind": "receipt+rule", "question": "The register charged me more for the apples at Target than the shelf label said. What should I do?",
+     "source": "checking_receipts.md#shelf-price-does-not-match", "answer_has": ["adjustment"]},
+    {"id": "s02", "kind": "receipt+rule", "question": "How should I store the bread from Walmart so it doesn't go stale?",
+     "source": "food_storage.md#bread", "answer_has": ["freeze"]},
+    {"id": "s03", "kind": "receipt+rule", "question": "I got a refund for the shampoo from Target. How do I record it?",
+     "source": "returns_refunds.md#recording-a-refund", "answer_has": ["negative"]},
+    {"id": "s04", "kind": "receipt+rule", "question": "What do I need to bring if I take the laundry detergent back to Target?",
+     "source": "returns_refunds.md#before-going-back-to-the-store", "answer_has": ["packaging"]},
+    {"id": "s05", "kind": "receipt+rule", "question": "My Target receipt mixes groceries and toiletries. How do I split the sales tax between budget categories?",
+     "source": "budget_categories.md#splitting-a-mixed-receipt", "answer_has": ["proportion"]},
+    {"id": "s06", "kind": "receipt+rule", "question": "Is my Target receipt from 2026-10-08 still within our return deadline?",
+     "source": "returns_refunds.md#deadline-we-set-ourselves", "answer_has": ["21"]},
+    {"id": "s07", "kind": "rule", "question": "When should something be added to the shopping list?",
+     "source": "shopping_routine.md#staples-to-keep-in-stock", "answer_has": ["quarter"]},
+    {"id": "s08", "kind": "rule", "question": "How long does frozen chicken keep its quality?",
+     "source": "food_storage.md#raw-poultry", "answer_has": ["nine months", "9 months"]},
+    {"id": "s09", "kind": "budget", "question": "How much of my grocery budget was left in October?",
+     "source": null, "tool": "budget_check", "answer_has": ["377.07"]},
+    {"id": "s10", "kind": "budget", "question": "Did I spend more on household supplies or on personal care in October?",
+     "source": null, "tool": "budget_check", "answer_has": ["household supplies"]},
+    {"id": "s11", "kind": "receipt", "question": "How much was the dish soap at Safeway?",
+     "source": null, "answer_has": ["3.49"]},
+    {"id": "s12", "kind": "receipt", "question": "What was my total at Walmart?",
+     "source": null, "answer_has": ["20.11"]}
+  ]
+}
